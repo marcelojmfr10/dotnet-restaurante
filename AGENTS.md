@@ -29,3 +29,24 @@ Backend .NET 10 para pedidos y mesas de restaurante. Clean Architecture.
 - Pedidos: agregado `Order` en el dominio (abrir ocupa la mesa; cancelar la libera). Precios con IVA incluido; `Tax:Rate` (0.12) en appsettings. Total = suma de líneas activas; IVA = total·r/(1+r). Mesero solo modifica sus pedidos (Admin cualquiera). Cocina: `/api/kitchen/items` y PATCH de estado (InPreparation/Ready); mesero marca Served.
 - Concurrencia optimista en `orders` con `xmin`; no agregar `AddColumn xmin` en migraciones (columna de sistema). Los Guid de `BaseEntity` son `ValueGeneratedNever` (asignados en el constructor).
 - Pagos: `POST /api/orders/{id}/payments` (Admin/Cashier). Sin `amount` cobra todo el saldo; permite pagos parciales (dividir cuenta). La propina va aparte y no cuenta para el total. Al cubrir el total el pedido pasa a `Closed` y la mesa a `Available`. No se cobra con platos `Pending`; un pedido con pagos no se cancela. Sin reembolsos por ahora.
+
+## Estado del proyecto
+
+Backend (fase 1) completo y fusionado en `main`: scaffold, dominio + EF Core, localización es/en, auth JWT con roles, mesas y áreas, menú, pedidos con cocina y cobros. Un PR por rama `feat/*`; el usuario abre y fusiona los PR.
+
+### Decisiones de negocio ya tomadas
+- IVA 12 % **incluido** en el precio (`Tax:Rate`). Total = suma de líneas; IVA = total·r/(1+r).
+- Pagos parciales permitidos (dividir cuenta). La propina va aparte y no cuenta para el total.
+- Cobran Admin y Cashier. Mesero modifica solo sus pedidos. Cocina avanza preparación; mesero marca `Served`.
+- PostgreSQL: base `restaurant_pos` en el contenedor `teslodb`. Secretos solo en user-secrets (`ConnectionStrings:Default`, `Jwt:Key`, `Seed:*`).
+
+### Pendiente / ideas (no hecho)
+- Un usuario desactivado conserva su token hasta que expire (480 min); cortar al instante exige consultar la BD por request.
+- SignalR: avisos en tiempo real (pedido nuevo en cocina, mesa ocupada, plato listo).
+- Reporte de ventas del día (total, IVA, propinas por método, pedidos cerrados).
+- Reembolsos / anulación de pagos, cálculo de vuelto, comprobantes fiscales.
+- Clientes: Blazor (web) y/o MAUI (tablet del mesero) consumiendo esta API.
+
+### Cómo trabajar
+- Una rama `feat/*` o `docs/*` por cambio, con pruebas en verde (`dotnet build` y `dotnet test`; las de integración requieren Docker).
+- No cambiar de rama mientras otra sesión está editando: los cambios sin commitear viajan a la otra rama.
