@@ -32,7 +32,20 @@
   <data name="Error.MenuItemHasOrders" xml:space="preserve"><value>El plato aparece en pedidos y no se puede eliminar; márcalo como no disponible.</value></data>
   <data name="Error.MenuItemNameTaken" xml:space="preserve"><value>La categoría ya tiene un plato con ese nombre.</value></data>
   <data name="Error.MenuItemNotFound" xml:space="preserve"><value>Plato no encontrado.</value></data>
+  <data name="Error.ConcurrentUpdate" xml:space="preserve"><value>El pedido fue modificado por otra persona; recárgalo e inténtalo de nuevo.</value></data>
+  <data name="Error.InvalidItemTransition" xml:space="preserve"><value>Un plato no puede pasar de {0} a {1}.</value></data>
+  <data name="Error.InvalidQuantity" xml:space="preserve"><value>La cantidad debe estar entre 1 y {0}.</value></data>
+  <data name="Error.MenuItemUnavailable" xml:space="preserve"><value>&quot;{0}&quot; no está disponible.</value></data>
+  <data name="Error.OrderCannotBeCancelled" xml:space="preserve"><value>El pedido tiene platos en preparación o servidos; solo un administrador puede cancelarlo.</value></data>
+  <data name="Error.OrderItemCannotBeCancelled" xml:space="preserve"><value>El plato ya está en preparación y no se puede quitar.</value></data>
+  <data name="Error.OrderItemNotFound" xml:space="preserve"><value>El pedido no contiene ese plato.</value></data>
+  <data name="Error.OrderNotFound" xml:space="preserve"><value>Pedido no encontrado.</value></data>
+  <data name="Error.OrderNothingToSend" xml:space="preserve"><value>No hay platos pendientes para enviar a cocina.</value></data>
+  <data name="Error.OrderNotOpen" xml:space="preserve"><value>El pedido no está abierto.</value></data>
+  <data name="Error.OrderNotYours" xml:space="preserve"><value>Este pedido pertenece a otro mesero.</value></data>
+  <data name="Error.TableHasOpenOrder" xml:space="preserve"><value>La mesa ya tiene un pedido abierto.</value></data>
 </root>
+
 
 
 

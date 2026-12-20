@@ -59,6 +59,9 @@ public class OrderConfiguration : IEntityTypeConfiguration<Order>
     public void Configure(EntityTypeBuilder<Order> builder)
     {
         builder.ToTable("orders");
+
+        // Concurrencia optimista: xmin cambia en cada UPDATE de la fila (PostgreSQL).
+        builder.Property<uint>("xmin").HasColumnName("xmin").HasColumnType("xid").ValueGeneratedOnAddOrUpdate().IsConcurrencyToken();
         builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
         builder.Property(x => x.Subtotal).HasPrecision(12, 2);
         builder.Property(x => x.Tax).HasPrecision(12, 2);
@@ -110,4 +113,5 @@ public class PaymentConfiguration : IEntityTypeConfiguration<Payment>
             .OnDelete(DeleteBehavior.Restrict);
     }
 }
+
 

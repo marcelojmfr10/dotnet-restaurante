@@ -4,10 +4,12 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using RestaurantPOS.Application.Auth;
 using RestaurantPOS.Application.Menu;
+using RestaurantPOS.Application.Orders;
 using RestaurantPOS.Application.Tables;
 using RestaurantPOS.Infrastructure.Auth;
 using RestaurantPOS.Infrastructure.Identity;
 using RestaurantPOS.Infrastructure.Menu;
+using RestaurantPOS.Infrastructure.Orders;
 using RestaurantPOS.Infrastructure.Persistence;
 using RestaurantPOS.Infrastructure.Tables;
 
@@ -30,6 +32,7 @@ public static class DependencyInjection
             .Bind(configuration.GetSection(JwtOptions.SectionName))
             .ValidateDataAnnotations()
             .ValidateOnStart();
+        services.AddOptions<TaxOptions>().Bind(configuration.GetSection(TaxOptions.SectionName)).ValidateDataAnnotations().ValidateOnStart();
         services.AddOptions<SeedOptions>().Bind(configuration.GetSection(SeedOptions.SectionName));
 
         services
@@ -56,8 +59,11 @@ public static class DependencyInjection
         services.AddScoped<IMenuCategoryService, MenuCategoryService>();
         services.AddScoped<IMenuItemService, MenuItemService>();
         services.AddScoped<IMenuService, MenuService>();
+        services.AddScoped<IOrderService, OrderService>();
+        services.AddScoped<IKitchenService, KitchenService>();
         return services;
     }
 }
+
 
 
