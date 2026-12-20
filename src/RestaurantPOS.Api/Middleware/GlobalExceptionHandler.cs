@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using RestaurantPOS.Application.Common.Exceptions;
 using RestaurantPOS.Application.Resources;
+using RestaurantPOS.Domain.Common;
 
 namespace RestaurantPOS.Api.Middleware;
 
@@ -19,6 +20,11 @@ public sealed partial class GlobalExceptionHandler(
         var problem = exception switch
         {
             ValidationException validation => BuildValidation(validation),
+            DomainException e => new ProblemDetails
+            {
+                Status = StatusCodes.Status409Conflict,
+                Title = localizer[e.MessageKey, [.. e.Args]]
+            },
             UnauthorizedException e => Build(StatusCodes.Status401Unauthorized, e),
             NotFoundException e => Build(StatusCodes.Status404NotFound, e),
             ConflictException e => Build(StatusCodes.Status409Conflict, e),
@@ -67,4 +73,5 @@ public sealed partial class GlobalExceptionHandler(
     [LoggerMessage(Level = LogLevel.Error, Message = "Unhandled exception")]
     private static partial void LogUnexpected(ILogger logger, Exception exception);
 }
+
 
