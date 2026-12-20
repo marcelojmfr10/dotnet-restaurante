@@ -19,3 +19,5 @@ Backend .NET 10 para pedidos y mesas de restaurante. Clean Architecture.
 - Secretos solo en user-secrets / variables de entorno. No versionar contraseñas.
 - Trabajo por ramas `feat/*`; el usuario abre los PR. Cada rama con tests en verde.
 - `TreatWarningsAsErrors` activo.
+- Mensajes localizados: `src/RestaurantPOS.Application/Resources/Messages.resx` (en, neutral) y `Messages.es.resx`. Toda clave nueva va en ambos (hay test de paridad). Lanzar `NotFoundException/ConflictException/ForbiddenException` con la clave; `GlobalExceptionHandler` las convierte en ProblemDetails.
+- Validación: `AbstractValidator<T>` en Application; `ValidationFilter` lo aplica a los argumentos de cada acción.

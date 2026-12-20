@@ -1,3 +1,4 @@
 [*.cs]
 # Nombres de test con guiones bajos (Metodo_Escenario) son la convención.
 dotnet_diagnostic.CA1707.severity = none
+dotnet_diagnostic.CA1822.severity = none
