@@ -46,6 +46,7 @@ public class MenuItemConfiguration : IEntityTypeConfiguration<MenuItem>
         builder.Property(x => x.Name).HasMaxLength(150).IsRequired();
         builder.Property(x => x.Description).HasMaxLength(500);
         builder.Property(x => x.Price).HasPrecision(12, 2);
+        builder.HasIndex(x => new { x.MenuCategoryId, x.Name }).IsUnique();
         builder.HasOne(x => x.MenuCategory)
             .WithMany(x => x.Items)
             .HasForeignKey(x => x.MenuCategoryId)
@@ -109,3 +110,4 @@ public class PaymentConfiguration : IEntityTypeConfiguration<Payment>
             .OnDelete(DeleteBehavior.Restrict);
     }
 }
+

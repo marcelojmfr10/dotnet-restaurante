@@ -25,3 +25,4 @@ Backend .NET 10 para pedidos y mesas de restaurante. Clean Architecture.
 - Pruebas de integración usan Testcontainers (Docker requerido). Entorno `Testing` no migra solo; usar `DbInitializer.InitializeAsync`.
 - Reglas de negocio en el dominio lanzan `DomainException(messageKey, args)` (→ 409 localizado). Estado de mesa: `Table.Occupy()/Release()` los usan los pedidos; `ChangeStatusManually` es solo para reservar/liberar/fuera de servicio.
 - Enums viajan como string en JSON (`JsonStringEnumConverter` global). En pruebas usar las mismas opciones.
+- Menú: `GET /api/menu` devuelve la carta para pedidos (categorías activas + platos con `isAvailable`). Un plato referenciado por pedidos no se borra: se marca no disponible. El pedido debe validar `IsAvailable` y que la categoría esté activa.

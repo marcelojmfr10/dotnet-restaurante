@@ -26,7 +26,14 @@
   <data name="Error.TableNotOccupied" xml:space="preserve"><value>Table {0} is not occupied.</value></data>
   <data name="Error.TableNumberTaken" xml:space="preserve"><value>A table with this number already exists.</value></data>
   <data name="Error.TableOccupied" xml:space="preserve"><value>Table {0} is occupied; close its order first.</value></data>
+  <data name="Error.CategoryHasItems" xml:space="preserve"><value>The category still has items; move or delete them first.</value></data>
+  <data name="Error.CategoryNameTaken" xml:space="preserve"><value>A menu category with this name already exists.</value></data>
+  <data name="Error.CategoryNotFound" xml:space="preserve"><value>Menu category not found.</value></data>
+  <data name="Error.MenuItemHasOrders" xml:space="preserve"><value>The item appears in orders and cannot be deleted; mark it unavailable instead.</value></data>
+  <data name="Error.MenuItemNameTaken" xml:space="preserve"><value>This category already has an item with that name.</value></data>
+  <data name="Error.MenuItemNotFound" xml:space="preserve"><value>Menu item not found.</value></data>
 </root>
+
 
 
 
