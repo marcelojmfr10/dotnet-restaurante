@@ -33,6 +33,14 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
         builder.Entity<IdentityUserToken<Guid>>().ToTable("user_tokens");
 
         builder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+
+        // BaseEntity asigna el Guid en el constructor: EF no debe tratarlo como generado por la base,
+        // o una entidad nueva agregada a una colección rastreada se interpretaría como existente.
+        foreach (var entityType in builder.Model.GetEntityTypes()
+                     .Where(t => typeof(RestaurantPOS.Domain.Common.BaseEntity).IsAssignableFrom(t.ClrType)))
+        {
+            builder.Entity(entityType.ClrType).Property(nameof(RestaurantPOS.Domain.Common.BaseEntity.Id)).ValueGeneratedNever();
+        }
     }
 
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
@@ -49,6 +57,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
         return base.SaveChangesAsync(cancellationToken);
     }
 }
+
 
 
 

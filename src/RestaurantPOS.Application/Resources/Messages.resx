@@ -32,7 +32,20 @@
   <data name="Error.MenuItemHasOrders" xml:space="preserve"><value>The item appears in orders and cannot be deleted; mark it unavailable instead.</value></data>
   <data name="Error.MenuItemNameTaken" xml:space="preserve"><value>This category already has an item with that name.</value></data>
   <data name="Error.MenuItemNotFound" xml:space="preserve"><value>Menu item not found.</value></data>
+  <data name="Error.ConcurrentUpdate" xml:space="preserve"><value>The order was modified by someone else; reload and try again.</value></data>
+  <data name="Error.InvalidItemTransition" xml:space="preserve"><value>An item cannot go from {0} to {1}.</value></data>
+  <data name="Error.InvalidQuantity" xml:space="preserve"><value>Quantity must be between 1 and {0}.</value></data>
+  <data name="Error.MenuItemUnavailable" xml:space="preserve"><value>&quot;{0}&quot; is not available.</value></data>
+  <data name="Error.OrderCannotBeCancelled" xml:space="preserve"><value>The order has dishes in preparation or served; only an administrator can cancel it.</value></data>
+  <data name="Error.OrderItemCannotBeCancelled" xml:space="preserve"><value>This item is already being prepared and cannot be removed.</value></data>
+  <data name="Error.OrderItemNotFound" xml:space="preserve"><value>The order does not contain that item.</value></data>
+  <data name="Error.OrderNotFound" xml:space="preserve"><value>Order not found.</value></data>
+  <data name="Error.OrderNothingToSend" xml:space="preserve"><value>There are no pending items to send to the kitchen.</value></data>
+  <data name="Error.OrderNotOpen" xml:space="preserve"><value>The order is not open.</value></data>
+  <data name="Error.OrderNotYours" xml:space="preserve"><value>This order belongs to another waiter.</value></data>
+  <data name="Error.TableHasOpenOrder" xml:space="preserve"><value>The table already has an open order.</value></data>
 </root>
+
 
 
 

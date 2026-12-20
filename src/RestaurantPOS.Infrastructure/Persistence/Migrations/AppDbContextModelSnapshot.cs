@@ -128,7 +128,6 @@ namespace RestaurantPOS.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("RestaurantPOS.Domain.Entities.DiningArea", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
@@ -153,7 +152,6 @@ namespace RestaurantPOS.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("RestaurantPOS.Domain.Entities.MenuCategory", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
@@ -184,7 +182,6 @@ namespace RestaurantPOS.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("RestaurantPOS.Domain.Entities.MenuItem", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
@@ -223,7 +220,6 @@ namespace RestaurantPOS.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("RestaurantPOS.Domain.Entities.Order", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<DateTime?>("ClosedAt")
@@ -261,6 +257,12 @@ namespace RestaurantPOS.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("WaiterId")
                         .HasColumnType("uuid");
 
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
                     b.HasKey("Id");
 
                     b.HasIndex("TableId")
@@ -276,7 +278,6 @@ namespace RestaurantPOS.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("RestaurantPOS.Domain.Entities.OrderItem", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
@@ -294,6 +295,9 @@ namespace RestaurantPOS.Infrastructure.Persistence.Migrations
 
                     b.Property<int>("Quantity")
                         .HasColumnType("integer");
+
+                    b.Property<DateTime?>("SentAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -319,7 +323,6 @@ namespace RestaurantPOS.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("RestaurantPOS.Domain.Entities.Payment", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<decimal>("Amount")
@@ -354,7 +357,6 @@ namespace RestaurantPOS.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("RestaurantPOS.Domain.Entities.Table", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<int>("Capacity")

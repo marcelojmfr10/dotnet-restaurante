@@ -5,6 +5,8 @@ namespace RestaurantPOS.Domain.Entities;
 
 public class Order : BaseEntity
 {
+    public const int MaxQuantityPerLine = 99;
+
     public Guid TableId { get; set; }
     public Table? Table { get; set; }
 
@@ -12,12 +14,161 @@ public class Order : BaseEntity
     public Guid WaiterId { get; set; }
 
     public OrderStatus Status { get; set; } = OrderStatus.Open;
+
+    /// <summary>Base imponible (total sin IVA).</summary>
     public decimal Subtotal { get; set; }
+
     public decimal Tax { get; set; }
+
+    /// <summary>Total a pagar. Los precios ya incluyen IVA.</summary>
     public decimal Total { get; set; }
+
     public DateTime OpenedAt { get; set; } = DateTime.UtcNow;
     public DateTime? ClosedAt { get; set; }
 
     public ICollection<OrderItem> Items { get; set; } = [];
     public ICollection<Payment> Payments { get; set; } = [];
+
+    /// <summary>Abre un pedido y ocupa la mesa (falla si no está disponible).</summary>
+    public static Order Open(Table table, Guid waiterId, DateTime now)
+    {
+        table.Occupy();
+        return new Order { TableId = table.Id, Table = table, WaiterId = waiterId, OpenedAt = now };
+    }
+
+    /// <summary>
+    /// Agrega un plato. Si ya hay una línea pendiente (sin enviar) del mismo plato y notas, suma la cantidad.
+    /// </summary>
+    public OrderItem AddItem(MenuItem menuItem, int quantity, string? notes, decimal taxRate)
+    {
+        EnsureOpen();
+        if (quantity is < 1 or > MaxQuantityPerLine)
+        {
+            throw new DomainException("Error.InvalidQuantity", MaxQuantityPerLine);
+        }
+
+        menuItem.EnsureCanBeOrdered();
+        notes = string.IsNullOrWhiteSpace(notes) ? null : notes.Trim();
+
+        var line = Items.FirstOrDefault(i =>
+            i.Status == OrderItemStatus.Pending && i.MenuItemId == menuItem.Id && i.Notes == notes);
+        if (line is not null)
+        {
+            if (line.Quantity + quantity > MaxQuantityPerLine)
+            {
+                throw new DomainException("Error.InvalidQuantity", MaxQuantityPerLine);
+            }
+
+            line.Quantity += quantity;
+        }
+        else
+        {
+            line = new OrderItem
+            {
+                OrderId = Id,
+                MenuItemId = menuItem.Id,
+                MenuItem = menuItem,
+                Quantity = quantity,
+                UnitPrice = menuItem.Price,
+                Notes = notes
+            };
+            Items.Add(line);
+        }
+
+        RecalculateTotals(taxRate);
+        return line;
+    }
+
+    /// <summary>
+    /// Quita una línea: si no se envió a cocina se elimina; si está enviada (aún sin preparar) queda cancelada.
+    /// </summary>
+    public void RemoveItem(Guid itemId, decimal taxRate)
+    {
+        EnsureOpen();
+        var item = FindItem(itemId);
+
+        switch (item.Status)
+        {
+            case OrderItemStatus.Pending:
+                Items.Remove(item);
+                break;
+            case OrderItemStatus.SentToKitchen:
+                item.Status = OrderItemStatus.Cancelled;
+                break;
+            default:
+                throw new DomainException("Error.OrderItemCannotBeCancelled");
+        }
+
+        RecalculateTotals(taxRate);
+    }
+
+    /// <summary>Envía a cocina todas las líneas pendientes.</summary>
+    public int SendToKitchen(DateTime now)
+    {
+        EnsureOpen();
+        var pending = Items.Where(i => i.Status == OrderItemStatus.Pending).ToList();
+        if (pending.Count == 0)
+        {
+            throw new DomainException("Error.OrderNothingToSend");
+        }
+
+        foreach (var item in pending)
+        {
+            item.Status = OrderItemStatus.SentToKitchen;
+            item.SentAt = now;
+        }
+
+        return pending.Count;
+    }
+
+    public OrderItem ChangeItemStatus(Guid itemId, OrderItemStatus target)
+    {
+        EnsureOpen();
+        var item = FindItem(itemId);
+        item.AdvanceTo(target);
+        return item;
+    }
+
+    /// <summary>
+    /// Cancela el pedido y libera la mesa. Con platos ya en preparación, listos o servidos
+    /// solo se puede forzar (administrador).
+    /// </summary>
+    public void Cancel(bool force, DateTime now, decimal taxRate)
+    {
+        EnsureOpen();
+        var started = Items.Any(i => i.Status is OrderItemStatus.InPreparation or OrderItemStatus.Ready or OrderItemStatus.Served);
+        if (started && !force)
+        {
+            throw new DomainException("Error.OrderCannotBeCancelled");
+        }
+
+        foreach (var item in Items.Where(i => i.Status is not (OrderItemStatus.Served or OrderItemStatus.Cancelled)))
+        {
+            item.Status = OrderItemStatus.Cancelled;
+        }
+
+        Status = OrderStatus.Cancelled;
+        ClosedAt = now;
+        RecalculateTotals(taxRate);
+        Table?.Release();
+    }
+
+    /// <summary>Total = suma de líneas activas (IVA incluido); IVA = total·r/(1+r); subtotal = total − IVA.</summary>
+    public void RecalculateTotals(decimal taxRate)
+    {
+        Total = Items.Where(i => i.Status != OrderItemStatus.Cancelled).Sum(i => i.LineTotal);
+        Tax = Math.Round(Total * taxRate / (1 + taxRate), 2, MidpointRounding.AwayFromZero);
+        Subtotal = Total - Tax;
+    }
+
+    private void EnsureOpen()
+    {
+        if (Status != OrderStatus.Open)
+        {
+            throw new DomainException("Error.OrderNotOpen");
+        }
+    }
+
+    private OrderItem FindItem(Guid itemId) =>
+        Items.FirstOrDefault(i => i.Id == itemId) ?? throw new DomainException("Error.OrderItemNotInOrder");
 }
