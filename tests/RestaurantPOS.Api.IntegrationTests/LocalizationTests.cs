@@ -8,11 +8,11 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace RestaurantPOS.Api.IntegrationTests;
 
-public sealed class LocalizationTests : IClassFixture<WebApplicationFactory<Program>>
+public sealed class LocalizationTests : IClassFixture<ApiFactory>
 {
     private readonly HttpClient _client;
 
-    public LocalizationTests(WebApplicationFactory<Program> factory)
+    public LocalizationTests(ApiFactory factory)
     {
         _client = factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
         {
@@ -104,4 +104,5 @@ public sealed class LocalizationTests : IClassFixture<WebApplicationFactory<Prog
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
 }
+
 

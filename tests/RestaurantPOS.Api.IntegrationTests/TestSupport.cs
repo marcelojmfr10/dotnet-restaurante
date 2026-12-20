@@ -1,4 +1,5 @@
 using FluentValidation;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RestaurantPOS.Application.Common.Exceptions;
 
@@ -16,6 +17,7 @@ public sealed class SamplePayloadValidator : AbstractValidator<SamplePayload>
 
 /// <summary>Controller solo de pruebas para disparar cada tipo de error.</summary>
 [ApiController]
+[AllowAnonymous]
 [Route("test-errors")]
 public sealed class TestErrorsController : ControllerBase
 {
@@ -34,3 +36,4 @@ public sealed class TestErrorsController : ControllerBase
     [HttpPost("validate")]
     public IActionResult Validate(SamplePayload payload) => Ok(payload);
 }
+

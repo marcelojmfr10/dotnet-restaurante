@@ -11,5 +11,11 @@
   <data name="Error.Forbidden" xml:space="preserve"><value>No tienes permiso para realizar esta acción.</value></data>
   <data name="Error.Unauthorized" xml:space="preserve"><value>Se requiere autenticación.</value></data>
   <data name="Error.Unexpected" xml:space="preserve"><value>Ocurrió un error inesperado.</value></data>
+  <data name="Error.EmailTaken" xml:space="preserve"><value>Ya existe un usuario con este correo.</value></data>
+  <data name="Error.InvalidCredentials" xml:space="preserve"><value>Correo o contraseña inválidos.</value></data>
+  <data name="Error.UserNotFound" xml:space="preserve"><value>Usuario no encontrado.</value></data>
+  <data name="Validation.InvalidRole" xml:space="preserve"><value>El rol debe ser uno de: {0}.</value></data>
+  <data name="Validation.PasswordComplexity" xml:space="preserve"><value>La contraseña debe contener una mayúscula, una minúscula y un número.</value></data>
 </root>
+
 

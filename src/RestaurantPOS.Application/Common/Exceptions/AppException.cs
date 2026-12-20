@@ -26,3 +26,6 @@ public sealed class ConflictException(string messageKey = "Error.Conflict", para
 
 public sealed class ForbiddenException(string messageKey = "Error.Forbidden", params object[] args)
     : AppException(messageKey, args);
+
+public sealed class UnauthorizedException(string messageKey = "Error.Unauthorized", params object[] args)
+    : AppException(messageKey, args);
