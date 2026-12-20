@@ -21,3 +21,5 @@ Backend .NET 10 para pedidos y mesas de restaurante. Clean Architecture.
 - `TreatWarningsAsErrors` activo.
 - Mensajes localizados: `src/RestaurantPOS.Application/Resources/Messages.resx` (en, neutral) y `Messages.es.resx`. Toda clave nueva va en ambos (hay test de paridad). Lanzar `NotFoundException/ConflictException/ForbiddenException` con la clave; `GlobalExceptionHandler` las convierte en ProblemDetails.
 - Validación: `AbstractValidator<T>` en Application; `ValidationFilter` lo aplica a los argumentos de cada acción.
+- Auth: Identity + JWT (`Infrastructure/Auth`, `Infrastructure/Identity`). Fallback policy exige autenticación; marcar `[AllowAnonymous]` solo lo público. Roles en `Application/Common/Security/Roles.cs`; usuario actual vía `ICurrentUser`.
+- Pruebas de integración usan Testcontainers (Docker requerido). Entorno `Testing` no migra solo; usar `DbInitializer.InitializeAsync`.

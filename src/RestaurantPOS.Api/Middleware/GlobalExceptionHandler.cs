@@ -19,6 +19,7 @@ public sealed partial class GlobalExceptionHandler(
         var problem = exception switch
         {
             ValidationException validation => BuildValidation(validation),
+            UnauthorizedException e => Build(StatusCodes.Status401Unauthorized, e),
             NotFoundException e => Build(StatusCodes.Status404NotFound, e),
             ConflictException e => Build(StatusCodes.Status409Conflict, e),
             ForbiddenException e => Build(StatusCodes.Status403Forbidden, e),
@@ -66,3 +67,4 @@ public sealed partial class GlobalExceptionHandler(
     [LoggerMessage(Level = LogLevel.Error, Message = "Unhandled exception")]
     private static partial void LogUnexpected(ILogger logger, Exception exception);
 }
+
