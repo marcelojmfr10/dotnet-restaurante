@@ -16,6 +16,17 @@
   <data name="Error.UserNotFound" xml:space="preserve"><value>Usuario no encontrado.</value></data>
   <data name="Validation.InvalidRole" xml:space="preserve"><value>El rol debe ser uno de: {0}.</value></data>
   <data name="Validation.PasswordComplexity" xml:space="preserve"><value>La contraseña debe contener una mayúscula, una minúscula y un número.</value></data>
+  <data name="Error.AreaHasTables" xml:space="preserve"><value>El área todavía tiene mesas; muévelas o elimínalas primero.</value></data>
+  <data name="Error.AreaNameTaken" xml:space="preserve"><value>Ya existe un área con este nombre.</value></data>
+  <data name="Error.AreaNotFound" xml:space="preserve"><value>Área no encontrada.</value></data>
+  <data name="Error.TableCannotSetOccupied" xml:space="preserve"><value>Una mesa pasa a ocupada solo al abrir un pedido.</value></data>
+  <data name="Error.TableHasOrders" xml:space="preserve"><value>La mesa tiene pedidos y no se puede eliminar; márcala fuera de servicio.</value></data>
+  <data name="Error.TableNotAvailable" xml:space="preserve"><value>La mesa {0} no está disponible.</value></data>
+  <data name="Error.TableNotFound" xml:space="preserve"><value>Mesa no encontrada.</value></data>
+  <data name="Error.TableNotOccupied" xml:space="preserve"><value>La mesa {0} no está ocupada.</value></data>
+  <data name="Error.TableNumberTaken" xml:space="preserve"><value>Ya existe una mesa con este número.</value></data>
+  <data name="Error.TableOccupied" xml:space="preserve"><value>La mesa {0} está ocupada; cierra primero su pedido.</value></data>
 </root>
+
 
 

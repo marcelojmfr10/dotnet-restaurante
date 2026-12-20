@@ -3,9 +3,11 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using RestaurantPOS.Application.Auth;
+using RestaurantPOS.Application.Tables;
 using RestaurantPOS.Infrastructure.Auth;
 using RestaurantPOS.Infrastructure.Identity;
 using RestaurantPOS.Infrastructure.Persistence;
+using RestaurantPOS.Infrastructure.Tables;
 
 namespace RestaurantPOS.Infrastructure;
 
@@ -47,6 +49,9 @@ public static class DependencyInjection
         services.AddSingleton<IJwtTokenGenerator, JwtTokenGenerator>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IUserService, UserService>();
+        services.AddScoped<IDiningAreaService, DiningAreaService>();
+        services.AddScoped<ITableService, TableService>();
         return services;
     }
 }
+

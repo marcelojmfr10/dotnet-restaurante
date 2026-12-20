@@ -16,6 +16,17 @@
   <data name="Error.UserNotFound" xml:space="preserve"><value>User not found.</value></data>
   <data name="Validation.InvalidRole" xml:space="preserve"><value>Role must be one of: {0}.</value></data>
   <data name="Validation.PasswordComplexity" xml:space="preserve"><value>Password must contain an uppercase letter, a lowercase letter and a digit.</value></data>
+  <data name="Error.AreaHasTables" xml:space="preserve"><value>The dining area still has tables; move or delete them first.</value></data>
+  <data name="Error.AreaNameTaken" xml:space="preserve"><value>A dining area with this name already exists.</value></data>
+  <data name="Error.AreaNotFound" xml:space="preserve"><value>Dining area not found.</value></data>
+  <data name="Error.TableCannotSetOccupied" xml:space="preserve"><value>A table becomes occupied only by opening an order.</value></data>
+  <data name="Error.TableHasOrders" xml:space="preserve"><value>The table has orders and cannot be deleted; mark it out of service instead.</value></data>
+  <data name="Error.TableNotAvailable" xml:space="preserve"><value>Table {0} is not available.</value></data>
+  <data name="Error.TableNotFound" xml:space="preserve"><value>Table not found.</value></data>
+  <data name="Error.TableNotOccupied" xml:space="preserve"><value>Table {0} is not occupied.</value></data>
+  <data name="Error.TableNumberTaken" xml:space="preserve"><value>A table with this number already exists.</value></data>
+  <data name="Error.TableOccupied" xml:space="preserve"><value>Table {0} is occupied; close its order first.</value></data>
 </root>
+
 
 

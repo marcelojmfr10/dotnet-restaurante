@@ -23,3 +23,5 @@ Backend .NET 10 para pedidos y mesas de restaurante. Clean Architecture.
 - Validación: `AbstractValidator<T>` en Application; `ValidationFilter` lo aplica a los argumentos de cada acción.
 - Auth: Identity + JWT (`Infrastructure/Auth`, `Infrastructure/Identity`). Fallback policy exige autenticación; marcar `[AllowAnonymous]` solo lo público. Roles en `Application/Common/Security/Roles.cs`; usuario actual vía `ICurrentUser`.
 - Pruebas de integración usan Testcontainers (Docker requerido). Entorno `Testing` no migra solo; usar `DbInitializer.InitializeAsync`.
+- Reglas de negocio en el dominio lanzan `DomainException(messageKey, args)` (→ 409 localizado). Estado de mesa: `Table.Occupy()/Release()` los usan los pedidos; `ChangeStatusManually` es solo para reservar/liberar/fuera de servicio.
+- Enums viajan como string en JSON (`JsonStringEnumConverter` global). En pruebas usar las mismas opciones.
