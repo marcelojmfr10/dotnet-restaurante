@@ -29,6 +29,12 @@ public class Order : BaseEntity
     public ICollection<OrderItem> Items { get; set; } = [];
     public ICollection<Payment> Payments { get; set; } = [];
 
+    /// <summary>Suma de lo abonado al pedido (sin propinas).</summary>
+    public decimal PaidAmount => Payments.Sum(p => p.Amount);
+
+    /// <summary>Lo que falta por pagar.</summary>
+    public decimal Balance => Total - PaidAmount;
+
     /// <summary>Abre un pedido y ocupa la mesa (falla si no está disponible).</summary>
     public static Order Open(Table table, Guid waiterId, DateTime now)
     {
@@ -100,6 +106,10 @@ public class Order : BaseEntity
         }
 
         RecalculateTotals(taxRate);
+        if (Total < PaidAmount)
+        {
+            throw new DomainException("Error.OrderTotalBelowPaid", PaidAmount);
+        }
     }
 
     /// <summary>Envía a cocina todas las líneas pendientes.</summary>
@@ -136,6 +146,11 @@ public class Order : BaseEntity
     public void Cancel(bool force, DateTime now, decimal taxRate)
     {
         EnsureOpen();
+        if (Payments.Count > 0)
+        {
+            throw new DomainException("Error.OrderHasPayments");
+        }
+
         var started = Items.Any(i => i.Status is OrderItemStatus.InPreparation or OrderItemStatus.Ready or OrderItemStatus.Served);
         if (started && !force)
         {
@@ -151,6 +166,60 @@ public class Order : BaseEntity
         ClosedAt = now;
         RecalculateTotals(taxRate);
         Table?.Release();
+    }
+
+    /// <summary>
+    /// Registra un cobro. Con <paramref name="amount"/> nulo se cobra todo el saldo. Cuando los pagos cubren
+    /// el total el pedido se cierra y la mesa queda libre. La propina no cuenta para cubrir el total.
+    /// </summary>
+    public Payment RegisterPayment(
+        decimal? amount, decimal tip, PaymentMethod method, string? reference, Guid receivedById, DateTime now)
+    {
+        EnsureOpen();
+        if (Items.Any(i => i.Status == OrderItemStatus.Pending))
+        {
+            throw new DomainException("Error.OrderHasPendingItems");
+        }
+
+        if (Total <= 0)
+        {
+            throw new DomainException("Error.OrderNothingToPay");
+        }
+
+        var balance = Balance;
+        var paying = amount ?? balance;
+        if (paying <= 0 || tip < 0)
+        {
+            throw new DomainException("Error.InvalidAmount");
+        }
+
+        if (paying > balance)
+        {
+            throw new DomainException("Error.PaymentExceedsBalance", balance);
+        }
+
+        var payment = new Payment
+        {
+            OrderId = Id,
+            Amount = paying,
+            Tip = tip,
+            Method = method,
+            Reference = string.IsNullOrWhiteSpace(reference) ? null : reference.Trim(),
+            ReceivedById = receivedById
+        };
+        Payments.Add(payment);
+
+        // Fuerza el UPDATE de la fila para que el token de concurrencia (xmin) detecte cobros simultáneos.
+        UpdatedAt = now;
+
+        if (Balance == 0)
+        {
+            Status = OrderStatus.Closed;
+            ClosedAt = now;
+            Table?.Release();
+        }
+
+        return payment;
     }
 
     /// <summary>Total = suma de líneas activas (IVA incluido); IVA = total·r/(1+r); subtotal = total − IVA.</summary>
@@ -172,3 +241,4 @@ public class Order : BaseEntity
     private OrderItem FindItem(Guid itemId) =>
         Items.FirstOrDefault(i => i.Id == itemId) ?? throw new DomainException("Error.OrderItemNotInOrder");
 }
+

@@ -44,7 +44,14 @@
   <data name="Error.OrderNotOpen" xml:space="preserve"><value>El pedido no está abierto.</value></data>
   <data name="Error.OrderNotYours" xml:space="preserve"><value>Este pedido pertenece a otro mesero.</value></data>
   <data name="Error.TableHasOpenOrder" xml:space="preserve"><value>La mesa ya tiene un pedido abierto.</value></data>
+  <data name="Error.InvalidAmount" xml:space="preserve"><value>El monto debe ser mayor que cero y la propina no puede ser negativa.</value></data>
+  <data name="Error.OrderHasPayments" xml:space="preserve"><value>El pedido ya tiene pagos y no se puede cancelar.</value></data>
+  <data name="Error.OrderHasPendingItems" xml:space="preserve"><value>Envía o quita los platos pendientes antes de cobrar.</value></data>
+  <data name="Error.OrderNothingToPay" xml:space="preserve"><value>El pedido no tiene nada que cobrar.</value></data>
+  <data name="Error.OrderTotalBelowPaid" xml:space="preserve"><value>El total no puede quedar por debajo de lo ya pagado ({0}).</value></data>
+  <data name="Error.PaymentExceedsBalance" xml:space="preserve"><value>El pago supera el saldo pendiente ({0}).</value></data>
 </root>
+
 
 
 

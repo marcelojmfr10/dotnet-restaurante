@@ -5,11 +5,13 @@ using Microsoft.Extensions.DependencyInjection;
 using RestaurantPOS.Application.Auth;
 using RestaurantPOS.Application.Menu;
 using RestaurantPOS.Application.Orders;
+using RestaurantPOS.Application.Payments;
 using RestaurantPOS.Application.Tables;
 using RestaurantPOS.Infrastructure.Auth;
 using RestaurantPOS.Infrastructure.Identity;
 using RestaurantPOS.Infrastructure.Menu;
 using RestaurantPOS.Infrastructure.Orders;
+using RestaurantPOS.Infrastructure.Payments;
 using RestaurantPOS.Infrastructure.Persistence;
 using RestaurantPOS.Infrastructure.Tables;
 
@@ -61,9 +63,11 @@ public static class DependencyInjection
         services.AddScoped<IMenuService, MenuService>();
         services.AddScoped<IOrderService, OrderService>();
         services.AddScoped<IKitchenService, KitchenService>();
+        services.AddScoped<IPaymentService, PaymentService>();
         return services;
     }
 }
+
 
 
 

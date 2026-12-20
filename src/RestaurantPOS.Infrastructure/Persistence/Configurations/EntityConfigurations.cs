@@ -107,11 +107,13 @@ public class PaymentConfiguration : IEntityTypeConfiguration<Payment>
         builder.Property(x => x.Method).HasConversion<string>().HasMaxLength(20);
         builder.Property(x => x.Amount).HasPrecision(12, 2);
         builder.Property(x => x.Tip).HasPrecision(12, 2);
+        builder.Property(x => x.Reference).HasMaxLength(100);
         builder.HasOne(x => x.Order)
             .WithMany(x => x.Payments)
             .HasForeignKey(x => x.OrderId)
             .OnDelete(DeleteBehavior.Restrict);
     }
 }
+
 
 
