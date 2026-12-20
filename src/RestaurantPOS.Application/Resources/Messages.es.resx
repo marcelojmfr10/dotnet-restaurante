@@ -26,7 +26,14 @@
   <data name="Error.TableNotOccupied" xml:space="preserve"><value>La mesa {0} no está ocupada.</value></data>
   <data name="Error.TableNumberTaken" xml:space="preserve"><value>Ya existe una mesa con este número.</value></data>
   <data name="Error.TableOccupied" xml:space="preserve"><value>La mesa {0} está ocupada; cierra primero su pedido.</value></data>
+  <data name="Error.CategoryHasItems" xml:space="preserve"><value>La categoría todavía tiene platos; muévelos o elimínalos primero.</value></data>
+  <data name="Error.CategoryNameTaken" xml:space="preserve"><value>Ya existe una categoría con este nombre.</value></data>
+  <data name="Error.CategoryNotFound" xml:space="preserve"><value>Categoría no encontrada.</value></data>
+  <data name="Error.MenuItemHasOrders" xml:space="preserve"><value>El plato aparece en pedidos y no se puede eliminar; márcalo como no disponible.</value></data>
+  <data name="Error.MenuItemNameTaken" xml:space="preserve"><value>La categoría ya tiene un plato con ese nombre.</value></data>
+  <data name="Error.MenuItemNotFound" xml:space="preserve"><value>Plato no encontrado.</value></data>
 </root>
+
 
 
 

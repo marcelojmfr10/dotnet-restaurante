@@ -214,7 +214,8 @@ namespace RestaurantPOS.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("MenuCategoryId");
+                    b.HasIndex("MenuCategoryId", "Name")
+                        .IsUnique();
 
                     b.ToTable("menu_items", (string)null);
                 });

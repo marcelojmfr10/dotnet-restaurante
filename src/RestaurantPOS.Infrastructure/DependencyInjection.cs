@@ -3,9 +3,11 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using RestaurantPOS.Application.Auth;
+using RestaurantPOS.Application.Menu;
 using RestaurantPOS.Application.Tables;
 using RestaurantPOS.Infrastructure.Auth;
 using RestaurantPOS.Infrastructure.Identity;
+using RestaurantPOS.Infrastructure.Menu;
 using RestaurantPOS.Infrastructure.Persistence;
 using RestaurantPOS.Infrastructure.Tables;
 
@@ -51,7 +53,11 @@ public static class DependencyInjection
         services.AddScoped<IUserService, UserService>();
         services.AddScoped<IDiningAreaService, DiningAreaService>();
         services.AddScoped<ITableService, TableService>();
+        services.AddScoped<IMenuCategoryService, MenuCategoryService>();
+        services.AddScoped<IMenuItemService, MenuItemService>();
+        services.AddScoped<IMenuService, MenuService>();
         return services;
     }
 }
+
 
