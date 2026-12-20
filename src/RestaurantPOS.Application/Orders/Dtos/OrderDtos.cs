@@ -1,3 +1,4 @@
+using RestaurantPOS.Application.Payments.Dtos;
 using RestaurantPOS.Domain.Enums;
 
 namespace RestaurantPOS.Application.Orders.Dtos;
@@ -29,9 +30,12 @@ public sealed record OrderDto(
     decimal Tax,
     decimal TaxRate,
     decimal Total,
+    decimal Paid,
+    decimal Balance,
     DateTime OpenedAt,
     DateTime? ClosedAt,
-    IReadOnlyList<OrderItemDto> Items);
+    IReadOnlyList<OrderItemDto> Items,
+    IReadOnlyList<PaymentDto> Payments);
 
 public sealed record OrderSummaryDto(
     Guid Id,
@@ -53,3 +57,4 @@ public sealed record KitchenItemDto(
     string? Notes,
     OrderItemStatus Status,
     DateTime SentAt);
+

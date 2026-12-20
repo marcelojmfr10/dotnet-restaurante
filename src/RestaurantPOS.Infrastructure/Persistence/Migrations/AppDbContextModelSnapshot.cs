@@ -340,6 +340,13 @@ namespace RestaurantPOS.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("OrderId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid>("ReceivedById")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Reference")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
                     b.Property<decimal>("Tip")
                         .HasPrecision(12, 2)
                         .HasColumnType("numeric(12,2)");

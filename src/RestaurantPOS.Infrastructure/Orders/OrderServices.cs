@@ -28,8 +28,8 @@ internal sealed class OrderService(
 
         var order = Order.Open(table, waiterId, Now);
         db.Orders.Add(order);
-        await SaveAsync(cancellationToken);
-        return ToDto(order);
+        await db.SaveOrderAsync(cancellationToken);
+        return order.ToDto(Rate);
     }
 
     public async Task<IReadOnlyList<OrderSummaryDto>> ListAsync(
@@ -67,46 +67,46 @@ internal sealed class OrderService(
     }
 
     public async Task<OrderDto> GetAsync(Guid id, CancellationToken cancellationToken) =>
-        ToDto(await LoadAsync(id, cancellationToken));
+        (await db.LoadOrderAsync(id, cancellationToken)).ToDto(Rate);
 
     public async Task<OrderDto> AddItemAsync(Guid orderId, AddOrderItemRequest request, CancellationToken cancellationToken)
     {
-        var order = await LoadAsync(orderId, cancellationToken);
+        var order = await db.LoadOrderAsync(orderId, cancellationToken);
         EnsureCanModify(order);
         var menuItem = await db.MenuItems.Include(m => m.MenuCategory)
                 .FirstOrDefaultAsync(m => m.Id == request.MenuItemId, cancellationToken)
             ?? throw new NotFoundException("Error.MenuItemNotFound");
 
         order.AddItem(menuItem, request.Quantity, request.Notes, Rate);
-        await SaveAsync(cancellationToken);
-        return ToDto(order);
+        await db.SaveOrderAsync(cancellationToken);
+        return order.ToDto(Rate);
     }
 
     public async Task<OrderDto> RemoveItemAsync(Guid orderId, Guid itemId, CancellationToken cancellationToken)
     {
-        var order = await LoadAsync(orderId, cancellationToken);
+        var order = await db.LoadOrderAsync(orderId, cancellationToken);
         EnsureCanModify(order);
         EnsureItemExists(order, itemId);
 
         order.RemoveItem(itemId, Rate);
-        await SaveAsync(cancellationToken);
-        return ToDto(order);
+        await db.SaveOrderAsync(cancellationToken);
+        return order.ToDto(Rate);
     }
 
     public async Task<OrderDto> SendToKitchenAsync(Guid orderId, CancellationToken cancellationToken)
     {
-        var order = await LoadAsync(orderId, cancellationToken);
+        var order = await db.LoadOrderAsync(orderId, cancellationToken);
         EnsureCanModify(order);
 
         order.SendToKitchen(Now);
-        await SaveAsync(cancellationToken);
-        return ToDto(order);
+        await db.SaveOrderAsync(cancellationToken);
+        return order.ToDto(Rate);
     }
 
     public async Task<OrderDto> SetItemStatusAsync(
         Guid orderId, Guid itemId, OrderItemStatus status, CancellationToken cancellationToken)
     {
-        var order = await LoadAsync(orderId, cancellationToken);
+        var order = await db.LoadOrderAsync(orderId, cancellationToken);
         EnsureItemExists(order, itemId);
 
         switch (status)
@@ -132,27 +132,19 @@ internal sealed class OrderService(
         }
 
         order.ChangeItemStatus(itemId, status);
-        await SaveAsync(cancellationToken);
-        return ToDto(order);
+        await db.SaveOrderAsync(cancellationToken);
+        return order.ToDto(Rate);
     }
 
     public async Task<OrderDto> CancelAsync(Guid orderId, CancellationToken cancellationToken)
     {
-        var order = await LoadAsync(orderId, cancellationToken);
+        var order = await db.LoadOrderAsync(orderId, cancellationToken);
         EnsureCanModify(order);
 
         order.Cancel(force: currentUser.IsInRole(Roles.Admin), Now, Rate);
-        await SaveAsync(cancellationToken);
-        return ToDto(order);
+        await db.SaveOrderAsync(cancellationToken);
+        return order.ToDto(Rate);
     }
-
-    private async Task<Order> LoadAsync(Guid id, CancellationToken cancellationToken) =>
-        await db.Orders
-            .Include(o => o.Table)
-            .Include(o => o.Items).ThenInclude(i => i.MenuItem)
-            .AsSplitQuery()
-            .FirstOrDefaultAsync(o => o.Id == id, cancellationToken)
-        ?? throw new NotFoundException("Error.OrderNotFound");
 
     /// <summary>Un mesero solo modifica sus pedidos; el administrador, cualquiera.</summary>
     private void EnsureCanModify(Order order)
@@ -175,38 +167,6 @@ internal sealed class OrderService(
             throw new NotFoundException("Error.OrderItemNotFound");
         }
     }
-
-    private async Task SaveAsync(CancellationToken cancellationToken)
-    {
-        try
-        {
-            await db.SaveChangesAsync(cancellationToken);
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            throw new ConflictException("Error.ConcurrentUpdate");
-        }
-        catch (DbUpdateException ex) when (ex.IsUniqueViolation())
-        {
-            // Índice parcial: una mesa solo puede tener un pedido abierto.
-            throw new ConflictException("Error.TableHasOpenOrder");
-        }
-    }
-
-    private OrderDto ToDto(Order order) => new(
-        order.Id,
-        order.TableId,
-        order.Table!.Number,
-        order.WaiterId,
-        order.Status,
-        order.Subtotal,
-        order.Tax,
-        Rate,
-        order.Total,
-        order.OpenedAt,
-        order.ClosedAt,
-        [.. order.Items.OrderBy(i => i.CreatedAt).Select(i => new OrderItemDto(
-            i.Id, i.MenuItemId, i.MenuItem!.Name, i.Quantity, i.UnitPrice, i.LineTotal, i.Notes, i.Status, i.SentAt))]);
 }
 
 internal sealed class KitchenService(AppDbContext db) : IKitchenService

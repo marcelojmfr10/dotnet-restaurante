@@ -44,7 +44,14 @@
   <data name="Error.OrderNotOpen" xml:space="preserve"><value>The order is not open.</value></data>
   <data name="Error.OrderNotYours" xml:space="preserve"><value>This order belongs to another waiter.</value></data>
   <data name="Error.TableHasOpenOrder" xml:space="preserve"><value>The table already has an open order.</value></data>
+  <data name="Error.InvalidAmount" xml:space="preserve"><value>The amount must be greater than zero and the tip cannot be negative.</value></data>
+  <data name="Error.OrderHasPayments" xml:space="preserve"><value>The order already has payments and cannot be cancelled.</value></data>
+  <data name="Error.OrderHasPendingItems" xml:space="preserve"><value>Send or remove the pending items before collecting payment.</value></data>
+  <data name="Error.OrderNothingToPay" xml:space="preserve"><value>The order has nothing to pay.</value></data>
+  <data name="Error.OrderTotalBelowPaid" xml:space="preserve"><value>The total cannot drop below what is already paid ({0}).</value></data>
+  <data name="Error.PaymentExceedsBalance" xml:space="preserve"><value>The payment exceeds the outstanding balance ({0}).</value></data>
 </root>
+
 
 
 
