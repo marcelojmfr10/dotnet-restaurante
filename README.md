@@ -34,6 +34,19 @@ dotnet run --project src/RestaurantPOS.Web                           # web en ht
 
 El cliente lee la URL de la API y el símbolo de moneda en `src/RestaurantPOS.Web/wwwroot/appsettings.json`. La primera vez, confiar el certificado de desarrollo: `dotnet dev-certs https --trust`.
 
+## Pantallas
+
+| Ruta | Roles | Qué hace |
+|---|---|---|
+| `/tables` | Admin, Waiter, Cashier | Mesas por área y estado; abrir o ver pedido; reservar, liberar, fuera de servicio |
+| `/orders/{id}` | Admin, Waiter | Agregar y quitar platos, notas, enviar a cocina, servir, cancelar |
+| `/kitchen` | Admin, Kitchen | Platos enviados, en preparación y listos, con tiempo de espera |
+| `/kitchen/availability` | Admin, Kitchen | Marcar platos agotados |
+| `/cashier` | Admin, Cashier | Cobro total o parcial, propina e historial de pagos |
+| `/admin/menu`, `/admin/tables`, `/admin/users` | Admin | Carta, áreas y mesas, usuarios |
+
+El mesero recibe un aviso cuando un plato suyo está listo. Interfaz en `es`/`en` (selector en la barra superior). La sesión dura lo que la pestaña.
+
 ## Base de datos
 
 PostgreSQL en el contenedor `teslodb`, base `restaurant_pos`. La contraseña va en user-secrets, no en el repo:
@@ -60,12 +73,11 @@ Documentación interactiva (solo Development): `/scalar/v1`.
 
 ## Pruebas
 
-`dotnet test`. Las de integración levantan un PostgreSQL real con Testcontainers: requieren Docker en ejecución.
+`dotnet test`. Las del cliente usan bUnit, sin navegador. Las de integración levantan un PostgreSQL real con Testcontainers: requieren Docker en ejecución.
 
 ## Idioma
 
 Código en inglés. Mensajes al usuario en `es` (default) o `en` vía header `Accept-Language`.
-
 
 ## Tiempo real y CORS
 

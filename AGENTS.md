@@ -18,7 +18,7 @@ Pedidos y mesas de restaurante en .NET 10: API (Clean Architecture) y cliente Bl
 - Dependencias: `Api → Infrastructure → Application → Domain`. Domain sin referencias externas. `Web → Application` (reutiliza DTOs, enums, `Roles`, validadores; no duplicar contratos).
 - Código en inglés; mensajes al usuario localizados (`es` default, `en`) con `.resx`.
 - Secretos solo en user-secrets / variables de entorno. No versionar contraseñas.
-- Trabajo por ramas `feat/*`; el usuario abre los PR. Cada rama con tests en verde.
+- Trabajo por ramas `feat/*` o `docs/*`; el usuario abre los PR. Cada rama con tests en verde.
 - `TreatWarningsAsErrors` activo.
 - Mensajes localizados: `src/RestaurantPOS.Application/Resources/Messages.resx` (en, neutral) y `Messages.es.resx`. Toda clave nueva va en ambos (hay test de paridad). Lanzar `NotFoundException/ConflictException/ForbiddenException` con la clave; `GlobalExceptionHandler` las convierte en ProblemDetails.
 - Validación: `AbstractValidator<T>` en Application; `ValidationFilter` lo aplica a los argumentos de cada acción.
@@ -30,18 +30,21 @@ Pedidos y mesas de restaurante en .NET 10: API (Clean Architecture) y cliente Bl
 - Pedidos: agregado `Order` en el dominio (abrir ocupa la mesa; cancelar la libera). Precios con IVA incluido; `Tax:Rate` (0.12) en appsettings. Total = suma de líneas activas; IVA = total·r/(1+r). Mesero solo modifica sus pedidos (Admin cualquiera). Cocina: `/api/kitchen/items` y PATCH de estado (InPreparation/Ready); mesero marca Served.
 - Concurrencia optimista en `orders` con `xmin`; no agregar `AddColumn xmin` en migraciones (columna de sistema). Los Guid de `BaseEntity` son `ValueGeneratedNever` (asignados en el constructor).
 - Pagos: `POST /api/orders/{id}/payments` (Admin/Cashier). Sin `amount` cobra todo el saldo; permite pagos parciales (dividir cuenta). La propina va aparte y no cuenta para el total. Al cubrir el total el pedido pasa a `Closed` y la mesa a `Available`. No se cobra con platos `Pending`; un pedido con pagos no se cancela. Sin reembolsos por ahora.
-
 - Tiempo real: hub `/hubs/pos`; los servicios avisan con `IRealtimeNotifier` **después** de guardar. Los avisos no llevan datos (el cliente vuelve a pedirlos). Nombres en `Application/Common/Realtime/RealtimeEvents.cs`.
 - Cliente: textos en `Web/Resources/UiText*.resx` (toda clave en ambos, hay test de paridad). Colores solo desde `Layout/AppTheme.cs` (naranja protagonista). Pantallas con datos vivos heredan `LiveComponent`. No reintentar POST. Pruebas bUnit heredan `PosTestContext`.
+- Cliente: no poner `@using FluentValidation` en `_Imports.razor` (`Severity` choca con MudBlazor); inyectar `FluentValidation.IValidator<T>` con nombre completo. El trimming solo actúa al publicar: probar el build Release si cambian DTOs o validadores.
 
 ## Estado del proyecto
 
-Backend (fase 1) completo: scaffold, dominio + EF Core, localización es/en, auth JWT con roles, mesas y áreas, menú, pedidos con cocina y cobros. Fase 2 (cliente Blazor: SignalR, mesas, pedidos, cocina, caja y administración) en las ramas `feat/realtime` y `feat/web-*`. Un PR por rama; el usuario abre y fusiona los PR.
+Fases 1 y 2 completas y fusionadas en `main` (PR #1–#14).
+- Fase 1, backend: dominio + EF Core, localización es/en, auth JWT con roles, mesas y áreas, menú, pedidos con cocina y cobros.
+- Fase 2, cliente Blazor WebAssembly: SignalR y CORS, sesión, mesas, pedidos, cocina, caja y administración.
 
 ### Decisiones de negocio ya tomadas
 - IVA 12 % **incluido** en el precio (`Tax:Rate`). Total = suma de líneas; IVA = total·r/(1+r).
 - Pagos parciales permitidos (dividir cuenta). La propina va aparte y no cuenta para el total.
 - Cobran Admin y Cashier. Mesero modifica solo sus pedidos. Cocina avanza preparación; mesero marca `Served`.
+- Cliente: Blazor WebAssembly standalone + MudBlazor; paleta con el naranja como protagonista. Se confirma antes de cobrar (no hay reembolsos).
 - PostgreSQL: base `restaurant_pos` en el contenedor `teslodb`. Secretos solo en user-secrets (`ConnectionStrings:Default`, `Jwt:Key`, `Seed:*`).
 
 ### Pendiente / ideas (no hecho)
@@ -50,6 +53,8 @@ Backend (fase 1) completo: scaffold, dominio + EF Core, localización es/en, aut
 - Reporte de ventas del día (total, IVA, propinas por método, pedidos cerrados).
 - Reembolsos / anulación de pagos, cálculo de vuelto, comprobantes fiscales.
 - Cliente MAUI (tablet del mesero); modo offline.
+- Moneda: `$` con punto decimal por defecto (`Currency:Symbol` en `Web/wwwroot/appsettings.json`); falta confirmar la moneda real.
+- El arranque con HTTPS (`dotnet dev-certs https --trust`) no se ha probado de punta a punta; la verificación fue por HTTP.
 
 ### Cómo trabajar
 - Una rama `feat/*` o `docs/*` por cambio, con pruebas en verde (`dotnet build` y `dotnet test`; las de integración requieren Docker).
