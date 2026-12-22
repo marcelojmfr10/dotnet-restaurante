@@ -1,0 +1,41 @@
+@page "/kitchen/availability"
+@attribute [Authorize(Roles = $"{Roles.Admin},{Roles.Kitchen}")]
+@inherits LiveComponent
+@inject MenuApi MenuClient
+
+<PageTitle>@L["Nav.Availability"]</PageTitle>
+
+<Loading Ready="Loaded" Retry="ReloadAsync">
+    <MudText Typo="Typo.h5" Class="mb-3">@L["Nav.Availability"]</MudText>
+    @foreach (var category in _items.GroupBy(i => i.MenuCategoryName))
+    {
+        <MudPaper Class="pa-4 mb-3" Elevation="1" @key="category.Key">
+            <MudText Typo="Typo.h6">@category.Key</MudText>
+            @foreach (var item in category)
+            {
+                <div class="d-flex align-center justify-space-between py-1" @key="item.Id">
+                    <MudText>@item.Name</MudText>
+                    <MudSwitch T="bool" Value="item.IsAvailable" ValueChanged="value => SetAsync(item.Id, value)"
+                               Color="Color.Primary" Disabled="Busy"
+                               Label="@(item.IsAvailable ? L["Dish.Available"].Value : L["Order.SoldOut"].Value)" />
+                </div>
+            }
+        </MudPaper>
+    }
+</Loading>
+
+@code {
+    private IReadOnlyList<MenuItemDto> _items = [];
+
+    protected override async Task LoadAsync() => _items = await MenuClient.ItemsAsync();
+
+    protected override void Subscribe() => Realtime.MenuChanged += Refresh;
+
+    protected override void Unsubscribe() => Realtime.MenuChanged -= Refresh;
+
+    private Task SetAsync(Guid id, bool isAvailable) => RunAsync(async () =>
+    {
+        await MenuClient.SetAvailabilityAsync(id, isAvailable);
+        await ReloadAsync();
+    });
+}

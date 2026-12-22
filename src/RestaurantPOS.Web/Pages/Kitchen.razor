@@ -1,0 +1,89 @@
+@page "/kitchen"
+@attribute [Authorize(Roles = $"{Roles.Admin},{Roles.Kitchen}")]
+@inherits LiveComponent
+@implements IAsyncDisposable
+@inject OrdersApi Orders
+@inject TimeProvider Clock
+
+<PageTitle>@L["Nav.Kitchen"]</PageTitle>
+
+<Loading Ready="Loaded" Retry="ReloadAsync">
+    <MudGrid>
+        @foreach (var status in Columns)
+        {
+            var items = _items.Where(i => i.Status == status).ToList();
+            <MudItem xs="12" md="4" @key="status">
+                <MudPaper Class="pa-3" Elevation="1" data-testid="@($"column-{status}")">
+                    <MudText Typo="Typo.h6" Class="mb-2">@L[$"ItemStatus.{status}"] (@items.Count)</MudText>
+                    @foreach (var item in items)
+                    {
+                        <MudCard Outlined="true" Class="mb-2" @key="item.ItemId">
+                            <MudCardContent>
+                                <MudStack Row="true" Justify="Justify.SpaceBetween">
+                                    <MudText Typo="Typo.subtitle2">@L["Order.Title", item.TableNumber]</MudText>
+                                    <MudText Typo="Typo.caption">@Minutes(item) min</MudText>
+                                </MudStack>
+                                <MudText Typo="Typo.h6">@item.Quantity × @item.Name</MudText>
+                                @if (item.Notes is not null)
+                                {
+                                    <MudText Color="Color.Secondary">@item.Notes</MudText>
+                                }
+                            </MudCardContent>
+                            @if (status != OrderItemStatus.Ready)
+                            {
+                                <MudCardActions>
+                                    <MudButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true" Size="Size.Large"
+                                               data-testid="@($"advance-{item.ItemId}")" Disabled="Busy"
+                                               OnClick="() => AdvanceAsync(item)">
+                                        @L[status == OrderItemStatus.SentToKitchen ? "Kitchen.Start" : "Kitchen.Done"]
+                                    </MudButton>
+                                </MudCardActions>
+                            }
+                        </MudCard>
+                    }
+                </MudPaper>
+            </MudItem>
+        }
+    </MudGrid>
+</Loading>
+
+@code {
+    private static readonly OrderItemStatus[] Columns =
+        [OrderItemStatus.SentToKitchen, OrderItemStatus.InPreparation, OrderItemStatus.Ready];
+
+    private IReadOnlyList<KitchenItemDto> _items = [];
+    private ITimer? _timer;
+
+    protected override async Task LoadAsync() => _items = await Orders.KitchenAsync();
+
+    protected override void Subscribe()
+    {
+        Realtime.OrderChanged += OnOrderChanged;
+        // Solo redibuja, para que avancen los minutos de espera.
+        var period = TimeSpan.FromSeconds(30);
+        _timer = Clock.CreateTimer(_ => _ = InvokeAsync(StateHasChanged), null, period, period);
+    }
+
+    protected override void Unsubscribe() => Realtime.OrderChanged -= OnOrderChanged;
+
+    public async ValueTask DisposeAsync()
+    {
+        Dispose();
+        if (_timer is not null)
+        {
+            await _timer.DisposeAsync();
+        }
+    }
+
+    private void OnOrderChanged(Guid orderId) => Refresh();
+
+    private int Minutes(KitchenItemDto item) =>
+        Math.Max(0, (int)(Clock.GetUtcNow().UtcDateTime - item.SentAt).TotalMinutes);
+
+    private Task AdvanceAsync(KitchenItemDto item) => RunAsync(async () =>
+    {
+        var next = item.Status == OrderItemStatus.SentToKitchen ? OrderItemStatus.InPreparation : OrderItemStatus.Ready;
+        await Orders.SetItemStatusAsync(item.OrderId, item.ItemId, next);
+        await ReloadAsync();
+    });
+}
