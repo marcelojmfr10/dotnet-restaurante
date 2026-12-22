@@ -25,4 +25,44 @@
   <data name="Error.Network" xml:space="preserve"><value>No se pudo conectar con el servidor.</value></data>
   <data name="Error.Unexpected" xml:space="preserve"><value>Ocurrió un error inesperado.</value></data>
   <data name="Error.Forbidden" xml:space="preserve"><value>No tienes permiso para ver esta página.</value></data>
+  <data name="Retry" xml:space="preserve"><value>Reintentar</value></data>
+  <data name="Yes" xml:space="preserve"><value>Sí</value></data>
+  <data name="No" xml:space="preserve"><value>No</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancelar</value></data>
+  <data name="Add" xml:space="preserve"><value>Agregar</value></data>
+  <data name="Back" xml:space="preserve"><value>Volver</value></data>
+  <data name="TableStatus.Available" xml:space="preserve"><value>Libre</value></data>
+  <data name="TableStatus.Occupied" xml:space="preserve"><value>Ocupada</value></data>
+  <data name="TableStatus.Reserved" xml:space="preserve"><value>Reservada</value></data>
+  <data name="TableStatus.OutOfService" xml:space="preserve"><value>Fuera de servicio</value></data>
+  <data name="ItemStatus.Pending" xml:space="preserve"><value>Pendiente</value></data>
+  <data name="ItemStatus.SentToKitchen" xml:space="preserve"><value>Enviado</value></data>
+  <data name="ItemStatus.InPreparation" xml:space="preserve"><value>En preparación</value></data>
+  <data name="ItemStatus.Ready" xml:space="preserve"><value>Listo</value></data>
+  <data name="ItemStatus.Served" xml:space="preserve"><value>Servido</value></data>
+  <data name="ItemStatus.Cancelled" xml:space="preserve"><value>Cancelado</value></data>
+  <data name="OrderStatus.Open" xml:space="preserve"><value>Pedido abierto</value></data>
+  <data name="OrderStatus.Closed" xml:space="preserve"><value>Pedido cerrado</value></data>
+  <data name="OrderStatus.Cancelled" xml:space="preserve"><value>Pedido cancelado</value></data>
+  <data name="Tables.All" xml:space="preserve"><value>Todas</value></data>
+  <data name="Tables.Empty" xml:space="preserve"><value>Aún no hay mesas.</value></data>
+  <data name="Tables.Seats" xml:space="preserve"><value>{0} puestos</value></data>
+  <data name="Tables.Open" xml:space="preserve"><value>Abrir pedido</value></data>
+  <data name="Tables.View" xml:space="preserve"><value>Ver pedido</value></data>
+  <data name="Tables.Reserve" xml:space="preserve"><value>Reservar</value></data>
+  <data name="Tables.Free" xml:space="preserve"><value>Liberar</value></data>
+  <data name="Tables.Disable" xml:space="preserve"><value>Fuera de servicio</value></data>
+  <data name="Order.Title" xml:space="preserve"><value>Mesa {0}</value></data>
+  <data name="Order.Quantity" xml:space="preserve"><value>Cantidad</value></data>
+  <data name="Order.Notes" xml:space="preserve"><value>Notas para cocina</value></data>
+  <data name="Order.WithNotes" xml:space="preserve"><value>Agregar con notas</value></data>
+  <data name="Order.SoldOut" xml:space="preserve"><value>Agotado</value></data>
+  <data name="Order.Empty" xml:space="preserve"><value>Aún no hay platos.</value></data>
+  <data name="Order.Remove" xml:space="preserve"><value>Quitar plato</value></data>
+  <data name="Order.RemoveSent" xml:space="preserve"><value>{0} ya se envió a cocina. ¿Cancelarlo?</value></data>
+  <data name="Order.Serve" xml:space="preserve"><value>Servir</value></data>
+  <data name="Order.Send" xml:space="preserve"><value>Enviar a cocina</value></data>
+  <data name="Order.Cancel" xml:space="preserve"><value>Cancelar pedido</value></data>
+  <data name="Order.CancelConfirm" xml:space="preserve"><value>El pedido se cancelará y la mesa quedará libre.</value></data>
+  <data name="Order.ReadOnly" xml:space="preserve"><value>Este pedido es de otro mesero.</value></data>
 </root>

@@ -34,6 +34,9 @@ public static class DependencyInjection
             BaseAddress = apiBaseUrl
         });
         services.AddScoped<ApiClient>();
+        services.AddScoped<TablesApi>();
+        services.AddScoped<OrdersApi>();
+        services.AddScoped<MenuApi>();
         services.AddScoped<IRealtimeClient>(sp => new RealtimeClient(sp.GetRequiredService<SessionStore>(), apiBaseUrl));
         return services;
     }

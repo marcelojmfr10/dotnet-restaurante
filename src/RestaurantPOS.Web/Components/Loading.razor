@@ -1,0 +1,17 @@
+@if (Ready)
+{
+    @ChildContent
+}
+else
+{
+    <MudStack AlignItems="AlignItems.Center" Class="mt-8">
+        <MudProgressCircular Indeterminate="true" Color="Color.Primary" />
+        <MudButton Variant="Variant.Text" Color="Color.Secondary" OnClick="Retry">@L["Retry"]</MudButton>
+    </MudStack>
+}
+
+@code {
+    [Parameter, EditorRequired] public bool Ready { get; set; }
+    [Parameter, EditorRequired] public RenderFragment? ChildContent { get; set; }
+    [Parameter, EditorRequired] public EventCallback Retry { get; set; }
+}

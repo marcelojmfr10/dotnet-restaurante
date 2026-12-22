@@ -1,0 +1,22 @@
+@inject Money Money
+
+<div class="d-flex align-center gap-2 py-2">
+    <div class="flex-grow-1">
+        <MudText Style="@(Item.Status == OrderItemStatus.Cancelled ? "text-decoration: line-through" : null)">
+            @Item.Quantity × @Item.Name
+        </MudText>
+        @if (Item.Notes is not null)
+        {
+            <MudText Typo="Typo.caption">@Item.Notes</MudText>
+        }
+    </div>
+    <MudChip T="string" Size="Size.Small" Color="StatusStyles.Of(Item.Status)">@L[$"ItemStatus.{Item.Status}"]</MudChip>
+    <MudText>@Money.Format(Item.LineTotal)</MudText>
+    @ChildContent
+</div>
+<MudDivider />
+
+@code {
+    [Parameter, EditorRequired] public OrderItemDto Item { get; set; } = null!;
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

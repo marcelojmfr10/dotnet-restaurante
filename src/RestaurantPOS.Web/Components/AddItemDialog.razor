@@ -1,0 +1,34 @@
+@using RestaurantPOS.Domain.Entities
+@inject FluentValidation.IValidator<AddOrderItemRequest> Validator
+
+<MudDialog>
+    <DialogContent>
+        <MudNumericField @bind-Value="_quantity" Label="@L["Order.Quantity"]" Min="1" Max="Order.MaxQuantityPerLine"
+                         Variant="Variant.Outlined" Error="_errors.Has(nameof(AddOrderItemRequest.Quantity))"
+                         ErrorText="@_errors[nameof(AddOrderItemRequest.Quantity)]" />
+        <MudTextField @bind-Value="_notes" Label="@L["Order.Notes"]" Lines="2" Variant="Variant.Outlined" Class="mt-3"
+                      Error="_errors.Has(nameof(AddOrderItemRequest.Notes))" ErrorText="@_errors[nameof(AddOrderItemRequest.Notes)]" />
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="() => Dialog.Cancel()">@L["Cancel"]</MudButton>
+        <MudButton Color="Color.Primary" Variant="Variant.Filled" OnClick="Accept">@L["Add"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    private readonly FormErrors _errors = new();
+    private int _quantity = 1;
+    private string? _notes;
+
+    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = null!;
+    [Parameter] public Guid MenuItemId { get; set; }
+
+    private void Accept()
+    {
+        var request = new AddOrderItemRequest(MenuItemId, _quantity, _notes);
+        if (_errors.Validate(Validator, request))
+        {
+            Dialog.Close(DialogResult.Ok(request));
+        }
+    }
+}

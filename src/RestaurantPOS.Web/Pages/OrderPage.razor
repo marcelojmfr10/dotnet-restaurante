@@ -1,0 +1,186 @@
+@page "/orders/{Id:guid}"
+@attribute [Authorize(Roles = $"{Roles.Admin},{Roles.Waiter}")]
+@inherits LiveComponent
+@inject OrdersApi Orders
+@inject MenuApi MenuClient
+@inject Money Money
+@inject NavigationManager Navigation
+@inject AuthenticationStateProvider Auth
+@inject IDialogService DialogService
+
+<PageTitle>@L["Order.Title", _order?.TableNumber ?? 0]</PageTitle>
+
+<Loading Ready="Loaded" Retry="ReloadAsync">
+    @if (_order is { } order)
+    {
+        <MudStack Row="true" AlignItems="AlignItems.Center" Class="mb-4" Wrap="Wrap.Wrap">
+            <MudIconButton Icon="@Icons.Material.Filled.ArrowBack" Href="tables" aria-label="@L["Back"]" />
+            <MudText Typo="Typo.h5">@L["Order.Title", order.TableNumber]</MudText>
+            <MudSpacer />
+            <MudText Typo="Typo.h5" Color="Color.Secondary" data-testid="total">@Money.Format(order.Total)</MudText>
+        </MudStack>
+
+        @if (order.Status != OrderStatus.Open)
+        {
+            <MudAlert Severity="Severity.Info" Class="mb-3">@L[$"OrderStatus.{order.Status}"]</MudAlert>
+        }
+        else if (!_canModify)
+        {
+            <MudAlert Severity="Severity.Info" Class="mb-3">@L["Order.ReadOnly"]</MudAlert>
+        }
+
+        <MudGrid>
+            @if (_canModify && order.Status == OrderStatus.Open)
+            {
+                <MudItem xs="12" md="6">
+                    <MudTabs Elevation="1" Rounded="true" Color="Color.Default" SliderColor="Color.Primary" KeepPanelsAlive="true">
+                        @foreach (var category in _menu)
+                        {
+                            <MudTabPanel Text="@category.Name" @key="category.Id">
+                                @foreach (var dish in category.Items)
+                                {
+                                    <div class="d-flex align-center gap-2 px-3 py-2" @key="dish.Id">
+                                        <div class="flex-grow-1">
+                                            <MudText>@dish.Name</MudText>
+                                            <MudText Typo="Typo.caption">
+                                                @(dish.IsAvailable ? dish.Description : L["Order.SoldOut"].Value)
+                                            </MudText>
+                                        </div>
+                                        <MudText>@Money.Format(dish.Price)</MudText>
+                                        <MudIconButton Icon="@Icons.Material.Filled.EditNote" aria-label="@L["Order.WithNotes"]"
+                                                       Disabled="Busy || !dish.IsAvailable" OnClick="() => AddWithNotesAsync(dish)" />
+                                        <MudFab Color="Color.Primary" Size="Size.Small" StartIcon="@Icons.Material.Filled.Add"
+                                                aria-label="@L["Add"]" data-testid="@($"add-{dish.Id}")"
+                                                Disabled="Busy || !dish.IsAvailable"
+                                                OnClick="() => AddAsync(new AddOrderItemRequest(dish.Id))" />
+                                    </div>
+                                }
+                            </MudTabPanel>
+                        }
+                    </MudTabs>
+                </MudItem>
+            }
+
+            <MudItem xs="12" md="@(_canModify && order.Status == OrderStatus.Open ? 6 : 12)">
+                <MudPaper Class="pa-4" Elevation="1">
+                    @if (order.Items.Count == 0)
+                    {
+                        <MudText>@L["Order.Empty"]</MudText>
+                    }
+                    @foreach (var item in order.Items)
+                    {
+                        <OrderLine @key="item.Id" Item="item">
+                            @if (_canModify && order.Status == OrderStatus.Open)
+                            {
+                                @if (item.Status is OrderItemStatus.Pending or OrderItemStatus.SentToKitchen)
+                                {
+                                    <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" aria-label="@L["Order.Remove"]"
+                                                   data-testid="@($"remove-{item.Id}")" Disabled="Busy" OnClick="() => RemoveAsync(item)" />
+                                }
+                                @if (item.Status == OrderItemStatus.Ready)
+                                {
+                                    <MudButton Variant="Variant.Filled" Color="Color.Primary" data-testid="@($"serve-{item.Id}")"
+                                               Disabled="Busy" OnClick="() => ServeAsync(item.Id)">@L["Order.Serve"]</MudButton>
+                                }
+                            }
+                        </OrderLine>
+                    }
+
+                    @if (_canModify && order.Status == OrderStatus.Open)
+                    {
+                        <MudStack Row="true" Class="mt-4" Justify="Justify.SpaceBetween">
+                            <MudButton Color="Color.Error" data-testid="cancel" Disabled="Busy" OnClick="CancelAsync">
+                                @L["Order.Cancel"]
+                            </MudButton>
+                            <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large" data-testid="send"
+                                       Disabled="Busy || !order.Items.Any(i => i.Status == OrderItemStatus.Pending)"
+                                       OnClick="SendAsync">@L["Order.Send"]</MudButton>
+                        </MudStack>
+                    }
+                </MudPaper>
+            </MudItem>
+        </MudGrid>
+    }
+</Loading>
+
+@code {
+    private OrderDto? _order;
+    private IReadOnlyList<MenuCategoryWithItemsDto> _menu = [];
+    private bool _canModify;
+
+    [Parameter] public Guid Id { get; set; }
+
+    protected override async Task LoadAsync()
+    {
+        var user = (await Auth.GetAuthenticationStateAsync()).User;
+        _order = await Orders.GetAsync(Id);
+        _menu = await MenuClient.MenuAsync();
+        // Igual que la API: un mesero solo modifica sus pedidos; el administrador, cualquiera.
+        _canModify = user.IsInRole(Roles.Admin) || user.FindFirst("sub")?.Value == _order.WaiterId.ToString();
+    }
+
+    protected override void Subscribe()
+    {
+        Realtime.OrderChanged += OnOrderChanged;
+        Realtime.MenuChanged += Refresh;
+    }
+
+    protected override void Unsubscribe()
+    {
+        Realtime.OrderChanged -= OnOrderChanged;
+        Realtime.MenuChanged -= Refresh;
+    }
+
+    private void OnOrderChanged(Guid orderId)
+    {
+        if (orderId == Id)
+        {
+            Refresh();
+        }
+    }
+
+    private Task ApplyAsync(Func<Task<OrderDto>> action) => RunAsync(async () => _order = await action());
+
+    private Task AddAsync(AddOrderItemRequest request) => ApplyAsync(() => Orders.AddItemAsync(Id, request));
+
+    private async Task AddWithNotesAsync(MenuItemSummaryDto dish)
+    {
+        var parameters = new DialogParameters<AddItemDialog> { { x => x.MenuItemId, dish.Id } };
+        var dialog = await DialogService.ShowAsync<AddItemDialog>(dish.Name, parameters);
+        if (await dialog.Result is { Canceled: false, Data: AddOrderItemRequest request })
+        {
+            await AddAsync(request);
+        }
+    }
+
+    private async Task RemoveAsync(OrderItemDto item)
+    {
+        // Un plato ya enviado queda registrado como cancelado: se confirma.
+        if (item.Status == OrderItemStatus.SentToKitchen &&
+            !await DialogService.ConfirmAsync(L["Order.Remove"], L["Order.RemoveSent", item.Name], L["Yes"], L["No"]))
+        {
+            return;
+        }
+
+        await ApplyAsync(() => Orders.RemoveItemAsync(Id, item.Id));
+    }
+
+    private Task SendAsync() => ApplyAsync(() => Orders.SendAsync(Id));
+
+    private Task ServeAsync(Guid itemId) =>
+        ApplyAsync(() => Orders.SetItemStatusAsync(Id, itemId, OrderItemStatus.Served));
+
+    private async Task CancelAsync()
+    {
+        if (!await DialogService.ConfirmAsync(L["Order.Cancel"], L["Order.CancelConfirm"], L["Yes"], L["No"]))
+        {
+            return;
+        }
+
+        await RunAsync(async () =>
+        {
+            await Orders.CancelAsync(Id);
+            Navigation.NavigateTo("tables");
+        });
+    }
+}
