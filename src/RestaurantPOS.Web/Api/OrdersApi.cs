@@ -1,4 +1,5 @@
 using RestaurantPOS.Application.Orders.Dtos;
+using RestaurantPOS.Application.Payments.Dtos;
 using RestaurantPOS.Domain.Enums;
 
 namespace RestaurantPOS.Web.Api;
@@ -25,6 +26,9 @@ public sealed class OrdersApi(ApiClient api)
 
     public Task<OrderDto> SetItemStatusAsync(Guid orderId, Guid itemId, OrderItemStatus status) =>
         api.PatchAsync<OrderDto>($"api/orders/{orderId}/items/{itemId}/status", new SetOrderItemStatusRequest(status));
+
+    public Task<OrderDto> PayAsync(Guid orderId, RegisterPaymentRequest request) =>
+        api.PostAsync<OrderDto>($"api/orders/{orderId}/payments", request);
 
     public Task<OrderDto> CancelAsync(Guid orderId) => api.PostAsync<OrderDto>($"api/orders/{orderId}/cancel");
 }

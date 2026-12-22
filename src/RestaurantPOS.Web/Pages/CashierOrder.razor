@@ -1,0 +1,166 @@
+@page "/cashier/{Id:guid}"
+@attribute [Authorize(Roles = $"{Roles.Admin},{Roles.Cashier}")]
+@using System.Globalization
+@inherits LiveComponent
+@inject OrdersApi Orders
+@inject Money Money
+@inject NavigationManager Navigation
+@inject IDialogService DialogService
+@inject FluentValidation.IValidator<RegisterPaymentRequest> Validator
+
+<PageTitle>@L["Nav.Cashier"]</PageTitle>
+
+<Loading Ready="Loaded" Retry="ReloadAsync">
+    @if (_order is { } order)
+    {
+        <MudStack Row="true" AlignItems="AlignItems.Center" Class="mb-4">
+            <MudIconButton Icon="@Icons.Material.Filled.ArrowBack" Href="cashier" aria-label="@L["Back"]" />
+            <MudText Typo="Typo.h5">@L["Order.Title", order.TableNumber]</MudText>
+        </MudStack>
+
+        <MudGrid>
+            <MudItem xs="12" md="6">
+                <MudPaper Class="pa-4" Elevation="1">
+                    @foreach (var item in order.Items.Where(i => i.Status != OrderItemStatus.Cancelled))
+                    {
+                        <OrderLine @key="item.Id" Item="item" />
+                    }
+                    <div class="d-flex justify-space-between mt-3"><MudText>@L["Cashier.Subtotal"]</MudText><MudText>@Money.Format(order.Subtotal)</MudText></div>
+                    <div class="d-flex justify-space-between"><MudText>@L["Cashier.Tax", (order.TaxRate * 100).ToString("0.##", CultureInfo.InvariantCulture)]</MudText><MudText>@Money.Format(order.Tax)</MudText></div>
+                    <div class="d-flex justify-space-between"><MudText Typo="Typo.h6">@L["Cashier.Total"]</MudText><MudText Typo="Typo.h6">@Money.Format(order.Total)</MudText></div>
+                    <div class="d-flex justify-space-between"><MudText>@L["Cashier.Paid"]</MudText><MudText>@Money.Format(order.Paid)</MudText></div>
+                </MudPaper>
+            </MudItem>
+
+            <MudItem xs="12" md="6">
+                <MudPaper Class="pa-4" Elevation="1">
+                    <div class="d-flex justify-space-between mb-3" data-testid="balance">
+                        <MudText Typo="Typo.h5">@L["Cashier.Balance"]</MudText>
+                        <MudText Typo="Typo.h5" Color="Color.Secondary">@Money.Format(order.Balance)</MudText>
+                    </div>
+
+                    @if (order.Status != OrderStatus.Open)
+                    {
+                        <MudAlert Severity="Severity.Info">@L[$"OrderStatus.{order.Status}"]</MudAlert>
+                    }
+                    else
+                    {
+                        @if (HasPending)
+                        {
+                            <MudAlert Severity="Severity.Warning" Class="mb-3">@L["Cashier.PendingDishes"]</MudAlert>
+                        }
+                        <MudNumericField T="decimal?" @bind-Value="_amount" Culture="CultureInfo.InvariantCulture"
+                                         Label="@L["Cashier.Amount"]" HelperText="@L["Cashier.AmountHint"]"
+                                         Variant="Variant.Outlined" Adornment="Adornment.Start" AdornmentText="@Money.Symbol"
+                                         HideSpinButtons="true" data-testid="amount"
+                                         Error="_errors.Has(nameof(RegisterPaymentRequest.Amount))"
+                                         ErrorText="@_errors[nameof(RegisterPaymentRequest.Amount)]" />
+                        <MudSelect T="PaymentMethod" @bind-Value="_method" Label="@L["Cashier.Method"]" Variant="Variant.Outlined"
+                                   Class="mt-3" ToStringFunc="@(m => L[$"PaymentMethod.{m}"].Value)">
+                            @foreach (var method in Enum.GetValues<PaymentMethod>())
+                            {
+                                <MudSelectItem T="PaymentMethod" Value="method">@L[$"PaymentMethod.{method}"]</MudSelectItem>
+                            }
+                        </MudSelect>
+                        <MudNumericField T="decimal" @bind-Value="_tip" Culture="CultureInfo.InvariantCulture"
+                                         Label="@L["Cashier.Tip"]" Variant="Variant.Outlined" Class="mt-3"
+                                         Adornment="Adornment.Start" AdornmentText="@Money.Symbol" HideSpinButtons="true"
+                                         data-testid="tip" Error="_errors.Has(nameof(RegisterPaymentRequest.Tip))"
+                                         ErrorText="@_errors[nameof(RegisterPaymentRequest.Tip)]" />
+                        <MudTextField @bind-Value="_reference" Label="@L["Cashier.Reference"]" Variant="Variant.Outlined"
+                                      Class="mt-3" data-testid="reference"
+                                      Error="_errors.Has(nameof(RegisterPaymentRequest.Reference))"
+                                      ErrorText="@_errors[nameof(RegisterPaymentRequest.Reference)]" />
+                        @if (_exceeds)
+                        {
+                            <MudAlert Severity="Severity.Error" Class="mt-3">@L["Cashier.ExceedsBalance"]</MudAlert>
+                        }
+                        <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large" FullWidth="true" Class="mt-4"
+                                   data-testid="charge" Disabled="Busy || HasPending || order.Total <= 0" OnClick="ChargeAsync">
+                            @L["Cashier.Charge"]
+                        </MudButton>
+                    }
+                </MudPaper>
+
+                @if (order.Payments.Count > 0)
+                {
+                    <MudPaper Class="pa-4 mt-3" Elevation="1" data-testid="history">
+                        <MudText Typo="Typo.h6">@L["Cashier.History"]</MudText>
+                        @foreach (var payment in order.Payments)
+                        {
+                            <div class="d-flex justify-space-between py-1" @key="payment.Id">
+                                <MudText>
+                                    @payment.PaidAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture) ·
+                                    @L[$"PaymentMethod.{payment.Method}"] @payment.Reference
+                                    @if (payment.Tip > 0)
+                                    {
+                                        <span> · @L["Cashier.Tip"] @Money.Format(payment.Tip)</span>
+                                    }
+                                </MudText>
+                                <MudText>@Money.Format(payment.Amount)</MudText>
+                            </div>
+                        }
+                    </MudPaper>
+                }
+            </MudItem>
+        </MudGrid>
+    }
+</Loading>
+
+@code {
+    private readonly FormErrors _errors = new();
+    private OrderDto? _order;
+    private decimal? _amount;
+    private decimal _tip;
+    private PaymentMethod _method = PaymentMethod.Cash;
+    private string? _reference;
+    private bool _exceeds;
+
+    [Parameter] public Guid Id { get; set; }
+
+    // Mismo criterio que Order.RegisterPayment: no se cobra con platos sin enviar.
+    private bool HasPending => _order?.Items.Any(i => i.Status == OrderItemStatus.Pending) == true;
+
+    protected override async Task LoadAsync() => _order = await Orders.GetAsync(Id);
+
+    protected override void Subscribe() => Realtime.OrderChanged += OnOrderChanged;
+
+    protected override void Unsubscribe() => Realtime.OrderChanged -= OnOrderChanged;
+
+    private void OnOrderChanged(Guid orderId)
+    {
+        if (orderId == Id)
+        {
+            Refresh();
+        }
+    }
+
+    private async Task ChargeAsync()
+    {
+        var request = new RegisterPaymentRequest(_amount, _method, _tip, _reference);
+        var balance = _order!.Balance;
+        _exceeds = _amount > balance;
+        if (!_errors.Validate(Validator, request) || _exceeds)
+        {
+            return;
+        }
+
+        // No hay reembolsos: se confirma antes de cobrar.
+        var message = L["Cashier.Confirm", Money.Format(_amount ?? balance), L[$"PaymentMethod.{_method}"].Value];
+        if (!await DialogService.ConfirmAsync(L["Cashier.Charge"], message, L["Yes"], L["No"]))
+        {
+            return;
+        }
+
+        await RunAsync(async () =>
+        {
+            _order = await Orders.PayAsync(Id, request);
+            (_amount, _tip, _reference) = (null, 0, null);
+            if (_order.Status == OrderStatus.Closed)
+            {
+                Snackbar.Add(L["Cashier.Closed", _order.TableNumber], Severity.Success);
+                Navigation.NavigateTo("cashier");
+            }
+        });
+    }
+}
