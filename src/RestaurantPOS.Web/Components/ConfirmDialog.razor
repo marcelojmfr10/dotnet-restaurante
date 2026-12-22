@@ -1,0 +1,17 @@
+<MudDialog>
+    <DialogContent>
+        <MudText>@Message</MudText>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="() => Dialog.Cancel()">@No</MudButton>
+        <MudButton Color="Color.Error" Variant="Variant.Filled" data-testid="confirm"
+                   OnClick="() => Dialog.Close(DialogResult.Ok(true))">@Yes</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = null!;
+    [Parameter] public string Message { get; set; } = "";
+    [Parameter] public string Yes { get; set; } = "";
+    [Parameter] public string No { get; set; } = "";
+}

@@ -1,0 +1,117 @@
+@page "/tables"
+@attribute [Authorize(Roles = $"{Roles.Admin},{Roles.Waiter},{Roles.Cashier}")]
+@inherits LiveComponent
+@inject TablesApi TablesClient
+@inject OrdersApi Orders
+@inject Money Money
+@inject NavigationManager Navigation
+@inject AuthenticationStateProvider Auth
+
+<PageTitle>@L["Nav.Tables"]</PageTitle>
+
+<Loading Ready="Loaded" Retry="ReloadAsync">
+    @if (_tables.Count == 0)
+    {
+        <MudAlert Severity="Severity.Info">@L["Tables.Empty"]</MudAlert>
+    }
+    <MudStack Row="true" Class="mb-4" Wrap="Wrap.Wrap">
+        <MudButton Variant="@(_area is null ? Variant.Filled : Variant.Outlined)" Color="Color.Primary"
+                   OnClick="() => _area = null">@L["Tables.All"]</MudButton>
+        @foreach (var area in _areas)
+        {
+            <MudButton Variant="@(_area == area.Id ? Variant.Filled : Variant.Outlined)" Color="Color.Primary"
+                       OnClick="() => _area = area.Id">@area.Name</MudButton>
+        }
+    </MudStack>
+
+    <MudGrid>
+        @foreach (var table in _tables.Where(t => _area is null || t.DiningAreaId == _area))
+        {
+            var order = _orders.FirstOrDefault(o => o.TableId == table.Id);
+            var number = table.Number;
+            <MudItem xs="6" sm="4" md="3" lg="2" @key="table.Id">
+                <MudCard data-testid="@($"table-{number}")" Class="d-flex flex-column" Style="height: 100%">
+                    <MudCardContent Class="flex-grow-1">
+                        <MudText Typo="Typo.h4">@number</MudText>
+                        <MudText Typo="Typo.caption">@table.DiningAreaName · @L["Tables.Seats", table.Capacity]</MudText>
+                        <div class="mt-2">
+                            <MudChip T="string" Color="StatusStyles.Of(table.Status)" Variant="Variant.Filled" Size="Size.Small">
+                                @L[$"TableStatus.{table.Status}"]
+                            </MudChip>
+                        </div>
+                        @if (order is not null)
+                        {
+                            <MudText Typo="Typo.subtitle1" Class="mt-1">@Money.Format(order.Total)</MudText>
+                        }
+                    </MudCardContent>
+                    <MudCardActions Class="flex-column align-stretch">
+                        @if (table.Status == TableStatus.Occupied)
+                        {
+                            @if (order is not null)
+                            {
+                                <MudButton Variant="Variant.Filled" Color="Color.Primary" data-testid="@($"view-{number}")"
+                                           OnClick="() => View(order.Id)">@L["Tables.View"]</MudButton>
+                            }
+                        }
+                        else
+                        {
+                            @if (_takesOrders && table.Status != TableStatus.OutOfService)
+                            {
+                                <MudButton Variant="Variant.Filled" Color="Color.Primary" data-testid="@($"open-{number}")"
+                                           Disabled="Busy" OnClick="() => OpenAsync(table.Id)">@L["Tables.Open"]</MudButton>
+                            }
+                            @if (table.Status == TableStatus.Available)
+                            {
+                                <MudButton Color="Color.Secondary" data-testid="@($"reserve-{number}")" Disabled="Busy"
+                                           OnClick="() => SetStatusAsync(table.Id, TableStatus.Reserved)">@L["Tables.Reserve"]</MudButton>
+                                <MudButton Size="Size.Small" Disabled="Busy"
+                                           OnClick="() => SetStatusAsync(table.Id, TableStatus.OutOfService)">@L["Tables.Disable"]</MudButton>
+                            }
+                            else
+                            {
+                                <MudButton Color="Color.Secondary" Disabled="Busy"
+                                           OnClick="() => SetStatusAsync(table.Id, TableStatus.Available)">@L["Tables.Free"]</MudButton>
+                            }
+                        }
+                    </MudCardActions>
+                </MudCard>
+            </MudItem>
+        }
+    </MudGrid>
+</Loading>
+
+@code {
+    private IReadOnlyList<DiningAreaDto> _areas = [];
+    private IReadOnlyList<TableDto> _tables = [];
+    private IReadOnlyList<OrderSummaryDto> _orders = [];
+    private Guid? _area;
+    private bool _takesOrders;
+
+    protected override async Task LoadAsync()
+    {
+        var user = (await Auth.GetAuthenticationStateAsync()).User;
+        _takesOrders = user.IsInRole(Roles.Admin) || user.IsInRole(Roles.Waiter);
+        _areas = await TablesClient.AreasAsync();
+        _tables = await TablesClient.ListAsync();
+        _orders = await Orders.OpenOrdersAsync();
+    }
+
+    protected override void Subscribe() => Realtime.TablesChanged += Refresh;
+
+    protected override void Unsubscribe() => Realtime.TablesChanged -= Refresh;
+
+    private void View(Guid orderId) =>
+        Navigation.NavigateTo(_takesOrders ? $"orders/{orderId}" : $"cashier/{orderId}");
+
+    private Task OpenAsync(Guid tableId) => RunAsync(async () =>
+    {
+        var order = await Orders.OpenAsync(tableId);
+        Navigation.NavigateTo($"orders/{order.Id}");
+    });
+
+    private Task SetStatusAsync(Guid tableId, TableStatus status) => RunAsync(async () =>
+    {
+        await TablesClient.SetStatusAsync(tableId, status);
+        await ReloadAsync();
+    });
+}
