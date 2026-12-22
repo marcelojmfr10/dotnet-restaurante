@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using RestaurantPOS.Application.Common.Exceptions;
+using RestaurantPOS.Application.Common.Realtime;
 using RestaurantPOS.Application.Common.Security;
 using RestaurantPOS.Application.Orders;
 using RestaurantPOS.Application.Orders.Dtos;
@@ -14,7 +15,8 @@ internal sealed class OrderService(
     AppDbContext db,
     ICurrentUser currentUser,
     TimeProvider clock,
-    IOptions<TaxOptions> tax) : IOrderService
+    IOptions<TaxOptions> tax,
+    IRealtimeNotifier notifier) : IOrderService
 {
     private decimal Rate => tax.Value.Rate;
 
@@ -29,6 +31,8 @@ internal sealed class OrderService(
         var order = Order.Open(table, waiterId, Now);
         db.Orders.Add(order);
         await db.SaveOrderAsync(cancellationToken);
+        await notifier.OrderChangedAsync(order.Id);
+        await notifier.TablesChangedAsync();
         return order.ToDto(Rate);
     }
 
@@ -79,6 +83,7 @@ internal sealed class OrderService(
 
         order.AddItem(menuItem, request.Quantity, request.Notes, Rate);
         await db.SaveOrderAsync(cancellationToken);
+        await notifier.OrderChangedAsync(order.Id);
         return order.ToDto(Rate);
     }
 
@@ -90,6 +95,7 @@ internal sealed class OrderService(
 
         order.RemoveItem(itemId, Rate);
         await db.SaveOrderAsync(cancellationToken);
+        await notifier.OrderChangedAsync(order.Id);
         return order.ToDto(Rate);
     }
 
@@ -100,6 +106,7 @@ internal sealed class OrderService(
 
         order.SendToKitchen(Now);
         await db.SaveOrderAsync(cancellationToken);
+        await notifier.OrderChangedAsync(order.Id);
         return order.ToDto(Rate);
     }
 
@@ -131,8 +138,13 @@ internal sealed class OrderService(
                 break;
         }
 
-        order.ChangeItemStatus(itemId, status);
+        var item = order.ChangeItemStatus(itemId, status);
         await db.SaveOrderAsync(cancellationToken);
+        await notifier.OrderChangedAsync(order.Id);
+        if (item.Status == OrderItemStatus.Ready)
+        {
+            await notifier.ItemReadyAsync(order.WaiterId, order.Table!.Number, item.MenuItem!.Name);
+        }
         return order.ToDto(Rate);
     }
 
@@ -143,6 +155,8 @@ internal sealed class OrderService(
 
         order.Cancel(force: currentUser.IsInRole(Roles.Admin), Now, Rate);
         await db.SaveOrderAsync(cancellationToken);
+        await notifier.OrderChangedAsync(order.Id);
+        await notifier.TablesChangedAsync();
         return order.ToDto(Rate);
     }
 

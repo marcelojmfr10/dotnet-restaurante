@@ -12,10 +12,12 @@ public class ApiFactory : WebApplicationFactory<Program>
     public const string JwtKey = "integration-tests-signing-key-0123456789";
     public const string AdminEmail = "admin@test.local";
     public const string AdminPassword = "Admin123!";
+    public const string WebOrigin = "https://web.test.local";
 
     protected virtual IDictionary<string, string?> Settings => new Dictionary<string, string?>
     {
         ["Jwt:Key"] = JwtKey,
+        ["Cors:AllowedOrigins:0"] = WebOrigin,
         ["Seed:AdminEmail"] = AdminEmail,
         ["Seed:AdminPassword"] = AdminPassword
     };

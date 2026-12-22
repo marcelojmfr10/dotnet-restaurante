@@ -1,10 +1,12 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using RestaurantPOS.Application.Common.Exceptions;
+using RestaurantPOS.Application.Common.Realtime;
 using RestaurantPOS.Application.Common.Security;
 using RestaurantPOS.Application.Orders.Dtos;
 using RestaurantPOS.Application.Payments;
 using RestaurantPOS.Application.Payments.Dtos;
+using RestaurantPOS.Domain.Enums;
 using RestaurantPOS.Infrastructure.Orders;
 using RestaurantPOS.Infrastructure.Persistence;
 
@@ -14,7 +16,8 @@ internal sealed class PaymentService(
     AppDbContext db,
     ICurrentUser currentUser,
     TimeProvider clock,
-    IOptions<TaxOptions> tax) : IPaymentService
+    IOptions<TaxOptions> tax,
+    IRealtimeNotifier notifier) : IPaymentService
 {
     public async Task<OrderDto> RegisterAsync(Guid orderId, RegisterPaymentRequest request, CancellationToken cancellationToken)
     {
@@ -25,6 +28,12 @@ internal sealed class PaymentService(
             request.Amount, request.Tip, request.Method, request.Reference, receivedBy, clock.GetUtcNow().UtcDateTime);
 
         await db.SaveOrderAsync(cancellationToken);
+        await notifier.OrderChangedAsync(order.Id);
+        if (order.Status == OrderStatus.Closed)
+        {
+            await notifier.TablesChangedAsync();
+        }
+
         return order.ToDto(tax.Value.Rate);
     }
 
