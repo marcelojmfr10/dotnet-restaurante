@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using RestaurantPOS.Application.Common.Exceptions;
+using RestaurantPOS.Application.Common.Realtime;
 using RestaurantPOS.Application.Tables;
 using RestaurantPOS.Application.Tables.Dtos;
 using RestaurantPOS.Domain.Entities;
@@ -8,7 +9,7 @@ using RestaurantPOS.Infrastructure.Persistence;
 
 namespace RestaurantPOS.Infrastructure.Tables;
 
-internal sealed class DiningAreaService(AppDbContext db) : IDiningAreaService
+internal sealed class DiningAreaService(AppDbContext db, IRealtimeNotifier notifier) : IDiningAreaService
 {
     public async Task<IReadOnlyList<DiningAreaDto>> ListAsync(CancellationToken cancellationToken) =>
         await db.DiningAreas.AsNoTracking()
@@ -31,6 +32,7 @@ internal sealed class DiningAreaService(AppDbContext db) : IDiningAreaService
         var area = new DiningArea { Name = name };
         db.DiningAreas.Add(area);
         await SaveAsync(cancellationToken);
+        await notifier.TablesChangedAsync();
         return new DiningAreaDto(area.Id, area.Name, 0);
     }
 
@@ -43,6 +45,7 @@ internal sealed class DiningAreaService(AppDbContext db) : IDiningAreaService
 
         area.Name = name;
         await SaveAsync(cancellationToken);
+        await notifier.TablesChangedAsync();
         return await GetAsync(id, cancellationToken);
     }
 
@@ -57,6 +60,7 @@ internal sealed class DiningAreaService(AppDbContext db) : IDiningAreaService
 
         db.DiningAreas.Remove(area);
         await db.SaveChangesAsync(cancellationToken);
+        await notifier.TablesChangedAsync();
     }
 
     private async Task EnsureNameFreeAsync(string name, Guid? exceptId, CancellationToken cancellationToken)
@@ -80,7 +84,7 @@ internal sealed class DiningAreaService(AppDbContext db) : IDiningAreaService
     }
 }
 
-internal sealed class TableService(AppDbContext db) : ITableService
+internal sealed class TableService(AppDbContext db, IRealtimeNotifier notifier) : ITableService
 {
     public async Task<IReadOnlyList<TableDto>> ListAsync(
         Guid? areaId, TableStatus? status, CancellationToken cancellationToken)
@@ -116,6 +120,7 @@ internal sealed class TableService(AppDbContext db) : ITableService
         };
         db.Tables.Add(table);
         await SaveAsync(cancellationToken);
+        await notifier.TablesChangedAsync();
         return await GetAsync(table.Id, cancellationToken);
     }
 
@@ -129,6 +134,7 @@ internal sealed class TableService(AppDbContext db) : ITableService
         table.Capacity = request.Capacity;
         table.DiningAreaId = request.DiningAreaId;
         await SaveAsync(cancellationToken);
+        await notifier.TablesChangedAsync();
         return await GetAsync(id, cancellationToken);
     }
 
@@ -137,6 +143,7 @@ internal sealed class TableService(AppDbContext db) : ITableService
         var table = await FindAsync(id, cancellationToken);
         table.ChangeStatusManually(status);
         await db.SaveChangesAsync(cancellationToken);
+        await notifier.TablesChangedAsync();
         return await GetAsync(id, cancellationToken);
     }
 
@@ -150,6 +157,7 @@ internal sealed class TableService(AppDbContext db) : ITableService
 
         db.Tables.Remove(table);
         await db.SaveChangesAsync(cancellationToken);
+        await notifier.TablesChangedAsync();
     }
 
     private static readonly System.Linq.Expressions.Expression<Func<Table, TableDto>> Projection =

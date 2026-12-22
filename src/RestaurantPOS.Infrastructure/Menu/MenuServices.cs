@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using RestaurantPOS.Application.Common.Exceptions;
+using RestaurantPOS.Application.Common.Realtime;
 using RestaurantPOS.Application.Menu;
 using RestaurantPOS.Application.Menu.Dtos;
 using RestaurantPOS.Domain.Entities;
@@ -7,7 +8,7 @@ using RestaurantPOS.Infrastructure.Persistence;
 
 namespace RestaurantPOS.Infrastructure.Menu;
 
-internal sealed class MenuCategoryService(AppDbContext db) : IMenuCategoryService
+internal sealed class MenuCategoryService(AppDbContext db, IRealtimeNotifier notifier) : IMenuCategoryService
 {
     public async Task<IReadOnlyList<MenuCategoryDto>> ListAsync(bool includeInactive, CancellationToken cancellationToken) =>
         await db.MenuCategories.AsNoTracking()
@@ -31,6 +32,7 @@ internal sealed class MenuCategoryService(AppDbContext db) : IMenuCategoryServic
         var category = new MenuCategory { Name = name, SortOrder = request.SortOrder, IsActive = request.IsActive };
         db.MenuCategories.Add(category);
         await SaveAsync(cancellationToken);
+        await notifier.MenuChangedAsync();
         return await GetAsync(category.Id, cancellationToken);
     }
 
@@ -45,6 +47,7 @@ internal sealed class MenuCategoryService(AppDbContext db) : IMenuCategoryServic
         category.SortOrder = request.SortOrder;
         category.IsActive = request.IsActive;
         await SaveAsync(cancellationToken);
+        await notifier.MenuChangedAsync();
         return await GetAsync(id, cancellationToken);
     }
 
@@ -59,6 +62,7 @@ internal sealed class MenuCategoryService(AppDbContext db) : IMenuCategoryServic
 
         db.MenuCategories.Remove(category);
         await db.SaveChangesAsync(cancellationToken);
+        await notifier.MenuChangedAsync();
     }
 
     private async Task EnsureNameFreeAsync(string name, Guid? exceptId, CancellationToken cancellationToken)
@@ -82,7 +86,7 @@ internal sealed class MenuCategoryService(AppDbContext db) : IMenuCategoryServic
     }
 }
 
-internal sealed class MenuItemService(AppDbContext db) : IMenuItemService
+internal sealed class MenuItemService(AppDbContext db, IRealtimeNotifier notifier) : IMenuItemService
 {
     private static readonly System.Linq.Expressions.Expression<Func<MenuItem, MenuItemDto>> Projection =
         i => new MenuItemDto(
@@ -134,6 +138,7 @@ internal sealed class MenuItemService(AppDbContext db) : IMenuItemService
         };
         db.MenuItems.Add(item);
         await SaveAsync(cancellationToken);
+        await notifier.MenuChangedAsync();
         return await GetAsync(item.Id, cancellationToken);
     }
 
@@ -150,6 +155,7 @@ internal sealed class MenuItemService(AppDbContext db) : IMenuItemService
         item.IsAvailable = request.IsAvailable;
         item.MenuCategoryId = request.MenuCategoryId;
         await SaveAsync(cancellationToken);
+        await notifier.MenuChangedAsync();
         return await GetAsync(id, cancellationToken);
     }
 
@@ -158,6 +164,7 @@ internal sealed class MenuItemService(AppDbContext db) : IMenuItemService
         var item = await FindAsync(id, cancellationToken);
         item.IsAvailable = isAvailable;
         await db.SaveChangesAsync(cancellationToken);
+        await notifier.MenuChangedAsync();
         return await GetAsync(id, cancellationToken);
     }
 
@@ -171,6 +178,7 @@ internal sealed class MenuItemService(AppDbContext db) : IMenuItemService
 
         db.MenuItems.Remove(item);
         await db.SaveChangesAsync(cancellationToken);
+        await notifier.MenuChangedAsync();
     }
 
     private static string? NormalizeDescription(string? description) =>

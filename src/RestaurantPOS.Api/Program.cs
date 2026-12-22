@@ -1,12 +1,16 @@
 using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.Cors.Infrastructure;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using Microsoft.OpenApi;
 using RestaurantPOS.Api.Filters;
 using RestaurantPOS.Api.Localization;
 using RestaurantPOS.Api.Middleware;
+using RestaurantPOS.Api.Realtime;
 using RestaurantPOS.Api.Security;
 using RestaurantPOS.Application;
+using RestaurantPOS.Application.Common.Realtime;
 using RestaurantPOS.Application.Common.Security;
 using RestaurantPOS.Application.Resources;
 using RestaurantPOS.Infrastructure;
@@ -21,6 +25,19 @@ builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, HttpContextCurrentUser>();
 builder.Services.AddJwtAuthentication();
+
+builder.Services.AddSignalR();
+builder.Services.AddSingleton<IUserIdProvider, SubUserIdProvider>();
+builder.Services.AddSingleton<IRealtimeNotifier, SignalRNotifier>();
+
+// Orígenes del cliente web. Se leen al resolver las opciones (permite sobreescribirlos en pruebas).
+builder.Services.AddCors();
+builder.Services.AddOptions<CorsOptions>().Configure<IConfiguration>((cors, configuration) =>
+    cors.AddDefaultPolicy(policy => policy
+        .WithOrigins(configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [])
+        .AllowAnyHeader()
+        .AllowAnyMethod()
+        .AllowCredentials()));
 
 builder.Services.AddLocalization();
 builder.Services.AddProblemDetails(options =>
@@ -88,6 +105,8 @@ var app = builder.Build();
 
 // La cultura debe fijarse antes del handler de errores para que los ProblemDetails salgan localizados.
 app.UseAppLocalization();
+// Antes de la redirección HTTPS y de la autorización para no romper el preflight.
+app.UseCors();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 
@@ -104,6 +123,7 @@ app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+app.MapHub<PosHub>(RealtimeEvents.HubPath, options => options.CloseOnAuthenticationExpiration = true);
 
 app.Run();
 

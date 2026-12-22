@@ -61,3 +61,9 @@ Documentación interactiva (solo Development): `/scalar/v1`.
 
 Código en inglés. Mensajes al usuario en `es` (default) o `en` vía header `Accept-Language`.
 
+
+## Tiempo real y CORS
+
+Hub SignalR en `/hubs/pos` (requiere JWT). Solo avisa (`OrderChanged`, `TablesChanged`, `MenuChanged`, `ItemReady`); los datos se piden por la API.
+
+Orígenes web permitidos: `Cors:AllowedOrigins` (en producción, `Cors__AllowedOrigins__0`).
