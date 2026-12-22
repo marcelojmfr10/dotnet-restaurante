@@ -1,0 +1,58 @@
+@using System.Globalization
+@inject AdminApi Api
+@inject Money Money
+@inject FluentValidation.IValidator<MenuItemRequest> Validator
+
+<FormDialog Save="SaveAsync">
+    <MudTextField @bind-Value="_name" Label="@L["Field.Name"]" Variant="Variant.Outlined" data-testid="name"
+                  Error="_errors.Has(nameof(MenuItemRequest.Name))" ErrorText="@_errors[nameof(MenuItemRequest.Name)]" />
+    <MudTextField @bind-Value="_description" Label="@L["Field.Description"]" Lines="2" Variant="Variant.Outlined" Class="mt-3"
+                  Error="_errors.Has(nameof(MenuItemRequest.Description))"
+                  ErrorText="@_errors[nameof(MenuItemRequest.Description)]" />
+    <MudNumericField @bind-Value="_price" Culture="CultureInfo.InvariantCulture" Label="@L["Field.Price"]"
+                     Variant="Variant.Outlined" Class="mt-3" Adornment="Adornment.Start" AdornmentText="@Money.Symbol"
+                     HideSpinButtons="true" data-testid="price" Error="_errors.Has(nameof(MenuItemRequest.Price))"
+                     ErrorText="@_errors[nameof(MenuItemRequest.Price)]" />
+    <MudSelect @bind-Value="_categoryId" Label="@L["Field.Category"]" Variant="Variant.Outlined" Class="mt-3"
+               ToStringFunc="@(id => Categories.FirstOrDefault(c => c.Id == id)?.Name)">
+        @foreach (var category in Categories)
+        {
+            <MudSelectItem Value="category.Id">@category.Name</MudSelectItem>
+        }
+    </MudSelect>
+    <MudSwitch @bind-Value="_isAvailable" Color="Color.Primary" Label="@L["Dish.Available"].Value" />
+</FormDialog>
+
+@code {
+    private readonly FormErrors _errors = new();
+    private string? _name;
+    private string? _description;
+    private decimal _price;
+    private Guid _categoryId;
+    private bool _isAvailable = true;
+
+    [Parameter] public MenuItemDto? Dish { get; set; }
+    [Parameter] public Guid CategoryId { get; set; }
+    [Parameter] public IReadOnlyList<MenuCategoryDto> Categories { get; set; } = [];
+
+    protected override void OnInitialized()
+    {
+        _categoryId = CategoryId;
+        if (Dish is not null)
+        {
+            (_name, _description, _price, _isAvailable) = (Dish.Name, Dish.Description, Dish.Price, Dish.IsAvailable);
+        }
+    }
+
+    private async Task<bool> SaveAsync()
+    {
+        var request = new MenuItemRequest(_name, _description, _price, _categoryId, _isAvailable);
+        if (!_errors.Validate(Validator, request))
+        {
+            return false;
+        }
+
+        await Api.SaveDishAsync(Dish?.Id, request);
+        return true;
+    }
+}

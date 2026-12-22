@@ -1,0 +1,40 @@
+@inject AdminApi Api
+@inject FluentValidation.IValidator<MenuCategoryRequest> Validator
+
+<FormDialog Save="SaveAsync">
+    <MudTextField @bind-Value="_name" Label="@L["Field.Name"]" Variant="Variant.Outlined" data-testid="name"
+                  Error="_errors.Has(nameof(MenuCategoryRequest.Name))" ErrorText="@_errors[nameof(MenuCategoryRequest.Name)]" />
+    <MudNumericField @bind-Value="_sortOrder" Label="@L["Field.SortOrder"]" Variant="Variant.Outlined" Class="mt-3" Min="0"
+                     Error="_errors.Has(nameof(MenuCategoryRequest.SortOrder))"
+                     ErrorText="@_errors[nameof(MenuCategoryRequest.SortOrder)]" />
+    <MudSwitch @bind-Value="_isActive" Color="Color.Primary" Label="@L["Field.Active"].Value" />
+</FormDialog>
+
+@code {
+    private readonly FormErrors _errors = new();
+    private string? _name;
+    private int _sortOrder;
+    private bool _isActive = true;
+
+    [Parameter] public MenuCategoryDto? Category { get; set; }
+
+    protected override void OnInitialized()
+    {
+        if (Category is not null)
+        {
+            (_name, _sortOrder, _isActive) = (Category.Name, Category.SortOrder, Category.IsActive);
+        }
+    }
+
+    private async Task<bool> SaveAsync()
+    {
+        var request = new MenuCategoryRequest(_name, _sortOrder, _isActive);
+        if (!_errors.Validate(Validator, request))
+        {
+            return false;
+        }
+
+        await Api.SaveCategoryAsync(Category?.Id, request);
+        return true;
+    }
+}

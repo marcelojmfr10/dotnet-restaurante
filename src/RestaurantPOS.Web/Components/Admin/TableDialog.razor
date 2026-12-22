@@ -1,0 +1,49 @@
+@inject AdminApi Api
+@inject FluentValidation.IValidator<TableRequest> Validator
+
+<FormDialog Save="SaveAsync">
+    <MudNumericField @bind-Value="_number" Label="@L["Field.Number"]" Variant="Variant.Outlined" data-testid="number"
+                     Error="_errors.Has(nameof(TableRequest.Number))" ErrorText="@_errors[nameof(TableRequest.Number)]" />
+    <MudNumericField @bind-Value="_capacity" Label="@L["Field.Capacity"]" Variant="Variant.Outlined" Class="mt-3"
+                     data-testid="capacity" Error="_errors.Has(nameof(TableRequest.Capacity))"
+                     ErrorText="@_errors[nameof(TableRequest.Capacity)]" />
+    <MudSelect @bind-Value="_areaId" Label="@L["Field.Area"]" Variant="Variant.Outlined" Class="mt-3"
+               ToStringFunc="@(id => Areas.FirstOrDefault(a => a.Id == id)?.Name)">
+        @foreach (var area in Areas)
+        {
+            <MudSelectItem Value="area.Id">@area.Name</MudSelectItem>
+        }
+    </MudSelect>
+</FormDialog>
+
+@code {
+    private readonly FormErrors _errors = new();
+    private int _number;
+    private int _capacity = 4;
+    private Guid _areaId;
+
+    [Parameter] public TableDto? Table { get; set; }
+    [Parameter] public Guid AreaId { get; set; }
+    [Parameter] public IReadOnlyList<DiningAreaDto> Areas { get; set; } = [];
+
+    protected override void OnInitialized()
+    {
+        _areaId = AreaId;
+        if (Table is not null)
+        {
+            (_number, _capacity) = (Table.Number, Table.Capacity);
+        }
+    }
+
+    private async Task<bool> SaveAsync()
+    {
+        var request = new TableRequest(_number, _capacity, _areaId);
+        if (!_errors.Validate(Validator, request))
+        {
+            return false;
+        }
+
+        await Api.SaveTableAsync(Table?.Id, request);
+        return true;
+    }
+}

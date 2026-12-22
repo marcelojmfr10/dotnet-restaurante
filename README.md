@@ -1,13 +1,14 @@
 # RestaurantPOS
 
-Backend para toma de pedidos y control de mesas de un restaurante.
+Toma de pedidos y control de mesas de un restaurante: API y cliente web.
 
 ## Stack
 
 - .NET 10, ASP.NET Core Web API (controllers)
 - EF Core + PostgreSQL
 - ASP.NET Core Identity + JWT
-- xUnit
+- Cliente: Blazor WebAssembly + MudBlazor + SignalR
+- xUnit (bUnit para la interfaz)
 
 ## Estructura
 
@@ -17,17 +18,21 @@ Backend para toma de pedidos y control de mesas de un restaurante.
 | `src/RestaurantPOS.Application` | Casos de uso, DTOs, validadores, interfaces |
 | `src/RestaurantPOS.Infrastructure` | EF Core, Identity, JWT, migraciones |
 | `src/RestaurantPOS.Api` | Controllers, middleware, localización, `Program.cs` |
+| `src/RestaurantPOS.Web` | Cliente Blazor WebAssembly. Referencia solo `Application` |
 | `tests/*` | Pruebas de dominio, aplicación e integración |
 
-Dependencias: `Api → Infrastructure → Application → Domain`.
+Dependencias: `Api → Infrastructure → Application → Domain` y `Web → Application`.
 
 ## Comandos
 
 ```bash
 dotnet build
 dotnet test
-dotnet run --project src/RestaurantPOS.Api
+dotnet run --project src/RestaurantPOS.Api --launch-profile https   # API en https://localhost:7206
+dotnet run --project src/RestaurantPOS.Web                           # web en https://localhost:7100
 ```
+
+El cliente lee la URL de la API y el símbolo de moneda en `src/RestaurantPOS.Web/wwwroot/appsettings.json`. La primera vez, confiar el certificado de desarrollo: `dotnet dev-certs https --trust`.
 
 ## Base de datos
 

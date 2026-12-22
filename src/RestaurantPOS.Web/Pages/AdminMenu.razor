@@ -1,0 +1,74 @@
+@page "/admin/menu"
+@attribute [Authorize(Roles = Roles.Admin)]
+@inherits AdminComponent
+@inject MenuApi MenuClient
+@inject Money Money
+
+<PageTitle>@L["Nav.Menu"]</PageTitle>
+
+<Loading Ready="Loaded" Retry="ReloadAsync">
+    <MudStack Row="true" Justify="Justify.SpaceBetween" Class="mb-3">
+        <MudText Typo="Typo.h5">@L["Nav.Menu"]</MudText>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" data-testid="add-category"
+                   OnClick="() => EditCategoryAsync(null)">@L["Admin.NewCategory"]</MudButton>
+    </MudStack>
+
+    @foreach (var category in _categories)
+    {
+        <MudPaper Class="pa-4 mb-3" Elevation="1" @key="category.Id">
+            <MudStack Row="true" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap">
+                <MudText Typo="Typo.h6">@category.Name</MudText>
+                @if (!category.IsActive)
+                {
+                    <MudChip T="string" Size="Size.Small" Color="Color.Dark">@L["Admin.Inactive"]</MudChip>
+                }
+                <MudSpacer />
+                <MudButton Color="Color.Secondary" data-testid="@($"add-dish-{category.Id}")"
+                           OnClick="() => EditDishAsync(null, category.Id)">@L["Admin.NewDish"]</MudButton>
+                <RowActions Key="@($"category-{category.Id}")" Busy="Busy" Edit="() => EditCategoryAsync(category)"
+                            Delete="() => DeleteAsync(category.Name, () => Admin.DeleteCategoryAsync(category.Id))" />
+            </MudStack>
+            @foreach (var dish in _dishes.Where(d => d.MenuCategoryId == category.Id))
+            {
+                <div class="d-flex align-center gap-2 py-1" @key="dish.Id">
+                    <MudText Class="flex-grow-1">@dish.Name</MudText>
+                    @if (!dish.IsAvailable)
+                    {
+                        <MudChip T="string" Size="Size.Small" Color="Color.Dark">@L["Order.SoldOut"]</MudChip>
+                    }
+                    <MudText>@Money.Format(dish.Price)</MudText>
+                    <RowActions Key="@($"dish-{dish.Id}")" Busy="Busy" Edit="() => EditDishAsync(dish, category.Id)"
+                                Delete="() => DeleteAsync(dish.Name, () => Admin.DeleteDishAsync(dish.Id))" />
+                </div>
+            }
+        </MudPaper>
+    }
+</Loading>
+
+@code {
+    private IReadOnlyList<MenuCategoryDto> _categories = [];
+    private IReadOnlyList<MenuItemDto> _dishes = [];
+
+    protected override async Task LoadAsync()
+    {
+        _categories = await Admin.CategoriesAsync();
+        _dishes = await MenuClient.ItemsAsync();
+    }
+
+    protected override void Subscribe() => Realtime.MenuChanged += Refresh;
+
+    protected override void Unsubscribe() => Realtime.MenuChanged -= Refresh;
+
+    private Task EditCategoryAsync(MenuCategoryDto? category) =>
+        EditAsync(category is null ? "Admin.NewCategory" : "Edit",
+            new DialogParameters<CategoryDialog> { { x => x.Category, category } });
+
+    private Task EditDishAsync(MenuItemDto? dish, Guid categoryId) =>
+        EditAsync(dish is null ? "Admin.NewDish" : "Edit",
+            new DialogParameters<DishDialog>
+            {
+                { x => x.Dish, dish },
+                { x => x.CategoryId, categoryId },
+                { x => x.Categories, _categories }
+            });
+}
