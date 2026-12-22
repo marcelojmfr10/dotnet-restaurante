@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="AppName" xml:space="preserve"><value>RestaurantPOS</value></data>
+  <data name="Login.Title" xml:space="preserve"><value>Iniciar sesión</value></data>
+  <data name="Login.Email" xml:space="preserve"><value>Correo</value></data>
+  <data name="Login.Password" xml:space="preserve"><value>Contraseña</value></data>
+  <data name="Login.Submit" xml:space="preserve"><value>Entrar</value></data>
+  <data name="Logout" xml:space="preserve"><value>Salir</value></data>
+  <data name="Language" xml:space="preserve"><value>Cambiar idioma</value></data>
+  <data name="Offline" xml:space="preserve"><value>Sin conexión</value></data>
+  <data name="ItemReady" xml:space="preserve"><value>Mesa {0}: {1} listo</value></data>
+  <data name="NotFound" xml:space="preserve"><value>Esa página no existe.</value></data>
+  <data name="Nav.Open" xml:space="preserve"><value>Abrir menú</value></data>
+  <data name="Nav.Tables" xml:space="preserve"><value>Mesas</value></data>
+  <data name="Nav.Kitchen" xml:space="preserve"><value>Cocina</value></data>
+  <data name="Nav.Availability" xml:space="preserve"><value>Disponibilidad</value></data>
+  <data name="Nav.Cashier" xml:space="preserve"><value>Caja</value></data>
+  <data name="Nav.Menu" xml:space="preserve"><value>Carta</value></data>
+  <data name="Nav.Areas" xml:space="preserve"><value>Áreas y mesas</value></data>
+  <data name="Nav.Users" xml:space="preserve"><value>Usuarios</value></data>
+  <data name="Error.Network" xml:space="preserve"><value>No se pudo conectar con el servidor.</value></data>
+  <data name="Error.Unexpected" xml:space="preserve"><value>Ocurrió un error inesperado.</value></data>
+  <data name="Error.Forbidden" xml:space="preserve"><value>No tienes permiso para ver esta página.</value></data>
+</root>
