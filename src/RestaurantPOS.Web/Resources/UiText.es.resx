@@ -65,4 +65,7 @@
   <data name="Order.Cancel" xml:space="preserve"><value>Cancelar pedido</value></data>
   <data name="Order.CancelConfirm" xml:space="preserve"><value>El pedido se cancelará y la mesa quedará libre.</value></data>
   <data name="Order.ReadOnly" xml:space="preserve"><value>Este pedido es de otro mesero.</value></data>
+  <data name="Kitchen.Start" xml:space="preserve"><value>Preparar</value></data>
+  <data name="Kitchen.Done" xml:space="preserve"><value>Listo</value></data>
+  <data name="Dish.Available" xml:space="preserve"><value>Disponible</value></data>
 </root>

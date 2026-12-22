@@ -8,6 +8,9 @@ public sealed class OrdersApi(ApiClient api)
     public Task<IReadOnlyList<OrderSummaryDto>> OpenOrdersAsync() =>
         api.GetAsync<IReadOnlyList<OrderSummaryDto>>("api/orders");
 
+    public Task<IReadOnlyList<KitchenItemDto>> KitchenAsync() =>
+        api.GetAsync<IReadOnlyList<KitchenItemDto>>("api/kitchen/items");
+
     public Task<OrderDto> GetAsync(Guid id) => api.GetAsync<OrderDto>($"api/orders/{id}");
 
     public Task<OrderDto> OpenAsync(Guid tableId) => api.PostAsync<OrderDto>("api/orders", new OpenOrderRequest(tableId));
