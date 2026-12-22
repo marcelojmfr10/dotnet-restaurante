@@ -1,0 +1,10 @@
+<MudIconButton Icon="@Icons.Material.Filled.Edit" aria-label="@L["Edit"]" data-testid="@($"edit-{Key}")" OnClick="Edit" />
+<MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" aria-label="@L["Delete"]"
+               data-testid="@($"delete-{Key}")" Disabled="Busy" OnClick="Delete" />
+
+@code {
+    [Parameter, EditorRequired] public string Key { get; set; } = "";
+    [Parameter] public bool Busy { get; set; }
+    [Parameter, EditorRequired] public EventCallback Edit { get; set; }
+    [Parameter, EditorRequired] public EventCallback Delete { get; set; }
+}

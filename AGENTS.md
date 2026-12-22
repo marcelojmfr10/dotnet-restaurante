@@ -1,6 +1,6 @@
 # AGENTS.md — RestaurantPOS
 
-Backend .NET 10 para pedidos y mesas de restaurante. Clean Architecture.
+Pedidos y mesas de restaurante en .NET 10: API (Clean Architecture) y cliente Blazor WebAssembly.
 
 ## Comandos
 
@@ -8,13 +8,14 @@ Backend .NET 10 para pedidos y mesas de restaurante. Clean Architecture.
 |---|---|
 | `dotnet build` | Compila la solución |
 | `dotnet test` | Todas las pruebas |
-| `dotnet run --project src/RestaurantPOS.Api` | API |
+| `dotnet run --project src/RestaurantPOS.Api --launch-profile https` | API |
+| `dotnet run --project src/RestaurantPOS.Web` | Cliente web |
 | `dotnet ef migrations add <Nombre> -p src/RestaurantPOS.Infrastructure -s src/RestaurantPOS.Api` | Nueva migración |
 | `dotnet ef database update -p src/RestaurantPOS.Infrastructure -s src/RestaurantPOS.Api` | Aplica migraciones |
 
 ## Reglas
 
-- Dependencias: `Api → Infrastructure → Application → Domain`. Domain sin referencias externas.
+- Dependencias: `Api → Infrastructure → Application → Domain`. Domain sin referencias externas. `Web → Application` (reutiliza DTOs, enums, `Roles`, validadores; no duplicar contratos).
 - Código en inglés; mensajes al usuario localizados (`es` default, `en`) con `.resx`.
 - Secretos solo en user-secrets / variables de entorno. No versionar contraseñas.
 - Trabajo por ramas `feat/*`; el usuario abre los PR. Cada rama con tests en verde.
@@ -30,9 +31,12 @@ Backend .NET 10 para pedidos y mesas de restaurante. Clean Architecture.
 - Concurrencia optimista en `orders` con `xmin`; no agregar `AddColumn xmin` en migraciones (columna de sistema). Los Guid de `BaseEntity` son `ValueGeneratedNever` (asignados en el constructor).
 - Pagos: `POST /api/orders/{id}/payments` (Admin/Cashier). Sin `amount` cobra todo el saldo; permite pagos parciales (dividir cuenta). La propina va aparte y no cuenta para el total. Al cubrir el total el pedido pasa a `Closed` y la mesa a `Available`. No se cobra con platos `Pending`; un pedido con pagos no se cancela. Sin reembolsos por ahora.
 
+- Tiempo real: hub `/hubs/pos`; los servicios avisan con `IRealtimeNotifier` **después** de guardar. Los avisos no llevan datos (el cliente vuelve a pedirlos). Nombres en `Application/Common/Realtime/RealtimeEvents.cs`.
+- Cliente: textos en `Web/Resources/UiText*.resx` (toda clave en ambos, hay test de paridad). Colores solo desde `Layout/AppTheme.cs` (naranja protagonista). Pantallas con datos vivos heredan `LiveComponent`. No reintentar POST. Pruebas bUnit heredan `PosTestContext`.
+
 ## Estado del proyecto
 
-Backend (fase 1) completo y fusionado en `main`: scaffold, dominio + EF Core, localización es/en, auth JWT con roles, mesas y áreas, menú, pedidos con cocina y cobros. Un PR por rama `feat/*`; el usuario abre y fusiona los PR.
+Backend (fase 1) completo: scaffold, dominio + EF Core, localización es/en, auth JWT con roles, mesas y áreas, menú, pedidos con cocina y cobros. Fase 2 (cliente Blazor: SignalR, mesas, pedidos, cocina, caja y administración) en las ramas `feat/realtime` y `feat/web-*`. Un PR por rama; el usuario abre y fusiona los PR.
 
 ### Decisiones de negocio ya tomadas
 - IVA 12 % **incluido** en el precio (`Tax:Rate`). Total = suma de líneas; IVA = total·r/(1+r).
@@ -42,10 +46,10 @@ Backend (fase 1) completo y fusionado en `main`: scaffold, dominio + EF Core, lo
 
 ### Pendiente / ideas (no hecho)
 - Un usuario desactivado conserva su token hasta que expire (480 min); cortar al instante exige consultar la BD por request.
-- SignalR: avisos en tiempo real (pedido nuevo en cocina, mesa ocupada, plato listo).
+- La API no permite editar usuarios ni restablecer contraseñas.
 - Reporte de ventas del día (total, IVA, propinas por método, pedidos cerrados).
 - Reembolsos / anulación de pagos, cálculo de vuelto, comprobantes fiscales.
-- Clientes: Blazor (web) y/o MAUI (tablet del mesero) consumiendo esta API.
+- Cliente MAUI (tablet del mesero); modo offline.
 
 ### Cómo trabajar
 - Una rama `feat/*` o `docs/*` por cambio, con pruebas en verde (`dotnet build` y `dotnet test`; las de integración requieren Docker).

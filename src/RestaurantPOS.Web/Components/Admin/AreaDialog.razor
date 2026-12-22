@@ -1,0 +1,28 @@
+@inject AdminApi Api
+@inject FluentValidation.IValidator<DiningAreaRequest> Validator
+
+<FormDialog Save="SaveAsync">
+    <MudTextField @bind-Value="_name" Label="@L["Field.Name"]" Variant="Variant.Outlined" data-testid="name"
+                  Error="_errors.Has(nameof(DiningAreaRequest.Name))" ErrorText="@_errors[nameof(DiningAreaRequest.Name)]" />
+</FormDialog>
+
+@code {
+    private readonly FormErrors _errors = new();
+    private string? _name;
+
+    [Parameter] public DiningAreaDto? Area { get; set; }
+
+    protected override void OnInitialized() => _name = Area?.Name;
+
+    private async Task<bool> SaveAsync()
+    {
+        var request = new DiningAreaRequest(_name);
+        if (!_errors.Validate(Validator, request))
+        {
+            return false;
+        }
+
+        await Api.SaveAreaAsync(Area?.Id, request);
+        return true;
+    }
+}

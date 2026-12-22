@@ -1,0 +1,49 @@
+@page "/admin/users"
+@attribute [Authorize(Roles = Roles.Admin)]
+@inherits AdminComponent
+@inject AuthenticationStateProvider Auth
+
+<PageTitle>@L["Nav.Users"]</PageTitle>
+
+<Loading Ready="Loaded" Retry="ReloadAsync">
+    <MudStack Row="true" Justify="Justify.SpaceBetween" Class="mb-3">
+        <MudText Typo="Typo.h5">@L["Nav.Users"]</MudText>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" data-testid="add-user"
+                   OnClick="NewUserAsync">@L["Admin.NewUser"]</MudButton>
+    </MudStack>
+
+    <MudPaper Class="pa-4" Elevation="1">
+        @foreach (var user in _users)
+        {
+            <div class="d-flex align-center flex-wrap gap-2 py-2" @key="user.Id">
+                <div class="flex-grow-1">
+                    <MudText>@user.FullName</MudText>
+                    <MudText Typo="Typo.caption">@user.Email · @string.Join(", ", user.Roles.Select(r => L[$"Role.{r}"].Value))</MudText>
+                </div>
+                @* Desactivarse a uno mismo dejaría la sesión sin acceso. *@
+                <MudSwitch T="bool" Value="user.IsActive" ValueChanged="value => SetActiveAsync(user.Id, value)"
+                           Color="Color.Primary" Disabled="Busy || user.Id.ToString() == _me"
+                           Label="@L["Field.Active"].Value" data-testid="@($"active-{user.Id}")" />
+            </div>
+        }
+    </MudPaper>
+</Loading>
+
+@code {
+    private IReadOnlyList<UserDto> _users = [];
+    private string? _me;
+
+    protected override async Task LoadAsync()
+    {
+        _me = (await Auth.GetAuthenticationStateAsync()).User.FindFirst("sub")?.Value;
+        _users = await Admin.UsersAsync();
+    }
+
+    private Task NewUserAsync() => EditAsync("Admin.NewUser", new DialogParameters<UserDialog>());
+
+    private Task SetActiveAsync(Guid id, bool isActive) => RunAsync(async () =>
+    {
+        await Admin.SetUserActiveAsync(id, isActive);
+        await ReloadAsync();
+    });
+}

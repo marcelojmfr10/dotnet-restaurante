@@ -1,0 +1,53 @@
+@* Marco común de los formularios: el error de la API se muestra sin perder lo escrito. *@
+<MudDialog>
+    <DialogContent>
+        @ChildContent
+        @if (_error is not null)
+        {
+            <MudAlert Severity="Severity.Error" Class="mt-3">@_error</MudAlert>
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="() => Dialog.Cancel()">@L["Cancel"]</MudButton>
+        <MudButton Color="Color.Primary" Variant="Variant.Filled" data-testid="save" Disabled="_busy" OnClick="SaveAsync">
+            @L["Save"]
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    private string? _error;
+    private bool _busy;
+
+    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = null!;
+    [Parameter, EditorRequired] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>Valida y guarda. False = el formulario no es válido.</summary>
+    [Parameter, EditorRequired] public Func<Task<bool>> Save { get; set; } = null!;
+
+    private async Task SaveAsync()
+    {
+        if (_busy)
+        {
+            return;
+        }
+
+        _busy = true;
+        _error = null;
+        try
+        {
+            if (await Save())
+            {
+                Dialog.Close(DialogResult.Ok(true));
+            }
+        }
+        catch (ApiException ex)
+        {
+            _error = ex.Detail;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}

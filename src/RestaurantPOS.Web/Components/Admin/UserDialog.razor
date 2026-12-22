@@ -1,0 +1,40 @@
+@inject AdminApi Api
+@inject FluentValidation.IValidator<CreateUserRequest> Validator
+
+<FormDialog Save="SaveAsync">
+    <MudTextField @bind-Value="_fullName" Label="@L["Field.FullName"]" Variant="Variant.Outlined" data-testid="name"
+                  Error="_errors.Has(nameof(CreateUserRequest.FullName))" ErrorText="@_errors[nameof(CreateUserRequest.FullName)]" />
+    <MudTextField @bind-Value="_email" Label="@L["Login.Email"]" InputType="InputType.Email" Variant="Variant.Outlined"
+                  Class="mt-3" data-testid="email" autocomplete="off"
+                  Error="_errors.Has(nameof(CreateUserRequest.Email))" ErrorText="@_errors[nameof(CreateUserRequest.Email)]" />
+    <MudTextField @bind-Value="_password" Label="@L["Login.Password"]" InputType="InputType.Password" Variant="Variant.Outlined"
+                  Class="mt-3" data-testid="password" autocomplete="new-password"
+                  Error="_errors.Has(nameof(CreateUserRequest.Password))" ErrorText="@_errors[nameof(CreateUserRequest.Password)]" />
+    <MudSelect @bind-Value="_role" Label="@L["Field.Role"]" Variant="Variant.Outlined" Class="mt-3"
+               ToStringFunc="@(role => L[$"Role.{role}"].Value)">
+        @foreach (var role in Roles.All)
+        {
+            <MudSelectItem Value="role">@L[$"Role.{role}"]</MudSelectItem>
+        }
+    </MudSelect>
+</FormDialog>
+
+@code {
+    private readonly FormErrors _errors = new();
+    private string? _fullName;
+    private string? _email;
+    private string? _password;
+    private string _role = Roles.Waiter;
+
+    private async Task<bool> SaveAsync()
+    {
+        var request = new CreateUserRequest(_email, _password, _fullName, _role);
+        if (!_errors.Validate(Validator, request))
+        {
+            return false;
+        }
+
+        await Api.CreateUserAsync(request);
+        return true;
+    }
+}

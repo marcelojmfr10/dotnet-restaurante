@@ -1,0 +1,65 @@
+@page "/admin/tables"
+@attribute [Authorize(Roles = Roles.Admin)]
+@inherits AdminComponent
+@inject TablesApi TablesClient
+
+<PageTitle>@L["Nav.Areas"]</PageTitle>
+
+<Loading Ready="Loaded" Retry="ReloadAsync">
+    <MudStack Row="true" Justify="Justify.SpaceBetween" Class="mb-3">
+        <MudText Typo="Typo.h5">@L["Nav.Areas"]</MudText>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" data-testid="add-area"
+                   OnClick="() => EditAreaAsync(null)">@L["Admin.NewArea"]</MudButton>
+    </MudStack>
+
+    @foreach (var area in _areas)
+    {
+        <MudPaper Class="pa-4 mb-3" Elevation="1" @key="area.Id">
+            <MudStack Row="true" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap">
+                <MudText Typo="Typo.h6">@area.Name</MudText>
+                <MudSpacer />
+                <MudButton Color="Color.Secondary" data-testid="@($"add-table-{area.Id}")"
+                           OnClick="() => EditTableAsync(null, area.Id)">@L["Admin.NewTable"]</MudButton>
+                <RowActions Key="@($"area-{area.Id}")" Busy="Busy" Edit="() => EditAreaAsync(area)"
+                            Delete="() => DeleteAsync(area.Name, () => Admin.DeleteAreaAsync(area.Id))" />
+            </MudStack>
+            @foreach (var table in _tables.Where(t => t.DiningAreaId == area.Id))
+            {
+                <div class="d-flex align-center gap-2 py-1" @key="table.Id">
+                    <MudText Class="flex-grow-1">
+                        @L["Order.Title", table.Number] · @L["Tables.Seats", table.Capacity]
+                    </MudText>
+                    <RowActions Key="@($"table-{table.Id}")" Busy="Busy" Edit="() => EditTableAsync(table, area.Id)"
+                                Delete='() => DeleteAsync(L["Order.Title", table.Number], () => Admin.DeleteTableAsync(table.Id))' />
+                </div>
+            }
+        </MudPaper>
+    }
+</Loading>
+
+@code {
+    private IReadOnlyList<DiningAreaDto> _areas = [];
+    private IReadOnlyList<TableDto> _tables = [];
+
+    protected override async Task LoadAsync()
+    {
+        _areas = await TablesClient.AreasAsync();
+        _tables = await TablesClient.ListAsync();
+    }
+
+    protected override void Subscribe() => Realtime.TablesChanged += Refresh;
+
+    protected override void Unsubscribe() => Realtime.TablesChanged -= Refresh;
+
+    private Task EditAreaAsync(DiningAreaDto? area) =>
+        EditAsync(area is null ? "Admin.NewArea" : "Edit", new DialogParameters<AreaDialog> { { x => x.Area, area } });
+
+    private Task EditTableAsync(TableDto? table, Guid areaId) =>
+        EditAsync(table is null ? "Admin.NewTable" : "Edit",
+            new DialogParameters<TableDialog>
+            {
+                { x => x.Table, table },
+                { x => x.AreaId, areaId },
+                { x => x.Areas, _areas }
+            });
+}

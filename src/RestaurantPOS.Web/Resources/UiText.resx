@@ -89,4 +89,29 @@
   <data name="PaymentMethod.Cash" xml:space="preserve"><value>Cash</value></data>
   <data name="PaymentMethod.Card" xml:space="preserve"><value>Card</value></data>
   <data name="PaymentMethod.Transfer" xml:space="preserve"><value>Transfer</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="DeleteConfirm" xml:space="preserve"><value>Delete "{0}"?</value></data>
+  <data name="Field.Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Field.SortOrder" xml:space="preserve"><value>Sort order</value></data>
+  <data name="Field.Active" xml:space="preserve"><value>Active</value></data>
+  <data name="Field.Description" xml:space="preserve"><value>Description</value></data>
+  <data name="Field.Price" xml:space="preserve"><value>Price (VAT included)</value></data>
+  <data name="Field.Category" xml:space="preserve"><value>Category</value></data>
+  <data name="Field.Number" xml:space="preserve"><value>Number</value></data>
+  <data name="Field.Capacity" xml:space="preserve"><value>Seats</value></data>
+  <data name="Field.Area" xml:space="preserve"><value>Area</value></data>
+  <data name="Field.FullName" xml:space="preserve"><value>Full name</value></data>
+  <data name="Field.Role" xml:space="preserve"><value>Role</value></data>
+  <data name="Role.Admin" xml:space="preserve"><value>Administrator</value></data>
+  <data name="Role.Waiter" xml:space="preserve"><value>Waiter</value></data>
+  <data name="Role.Kitchen" xml:space="preserve"><value>Kitchen</value></data>
+  <data name="Role.Cashier" xml:space="preserve"><value>Cashier</value></data>
+  <data name="Admin.NewCategory" xml:space="preserve"><value>New category</value></data>
+  <data name="Admin.NewDish" xml:space="preserve"><value>New dish</value></data>
+  <data name="Admin.NewArea" xml:space="preserve"><value>New area</value></data>
+  <data name="Admin.NewTable" xml:space="preserve"><value>New table</value></data>
+  <data name="Admin.NewUser" xml:space="preserve"><value>New user</value></data>
+  <data name="Admin.Inactive" xml:space="preserve"><value>Inactive</value></data>
 </root>
