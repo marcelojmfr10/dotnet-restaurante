@@ -4,10 +4,12 @@
     <Project Path="src/RestaurantPOS.Application/RestaurantPOS.Application.csproj" />
     <Project Path="src/RestaurantPOS.Domain/RestaurantPOS.Domain.csproj" />
     <Project Path="src/RestaurantPOS.Infrastructure/RestaurantPOS.Infrastructure.csproj" />
+    <Project Path="src/RestaurantPOS.Web/RestaurantPOS.Web.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/RestaurantPOS.Api.IntegrationTests/RestaurantPOS.Api.IntegrationTests.csproj" />
     <Project Path="tests/RestaurantPOS.Application.Tests/RestaurantPOS.Application.Tests.csproj" />
     <Project Path="tests/RestaurantPOS.Domain.Tests/RestaurantPOS.Domain.Tests.csproj" />
+    <Project Path="tests/RestaurantPOS.Web.Tests/RestaurantPOS.Web.Tests.csproj" />
   </Folder>
 </Solution>

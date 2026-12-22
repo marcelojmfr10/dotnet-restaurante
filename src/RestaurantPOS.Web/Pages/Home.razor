@@ -1,0 +1,12 @@
+@page "/"
+@attribute [Authorize]
+@inject SessionStore Session
+@inject NavigationManager Navigation
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        var session = await Session.GetAsync();
+        Navigation.NavigateTo(session is null ? "login" : NavLinks.HomeFor(session.User.Roles), replace: true);
+    }
+}

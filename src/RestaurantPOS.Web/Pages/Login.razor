@@ -1,0 +1,58 @@
+@page "/login"
+@inject ApiClient Api
+@inject SessionStore Session
+@inject NavigationManager Navigation
+@inject FluentValidation.IValidator<LoginRequest> Validator
+
+<PageTitle>@L["Login.Title"]</PageTitle>
+
+<MudPaper Class="pa-6 mx-auto mt-8" Style="max-width: 24rem" Elevation="2">
+    <MudText Typo="Typo.h5" Class="mb-4">@L["Login.Title"]</MudText>
+    <form @onsubmit="SubmitAsync" @onsubmit:preventDefault="true" novalidate>
+        <MudTextField @bind-Value="_email" Label="@L["Login.Email"]" InputType="InputType.Email" Variant="Variant.Outlined"
+                      Error="_errors.Has(nameof(LoginRequest.Email))" ErrorText="@_errors[nameof(LoginRequest.Email)]" />
+        <MudTextField @bind-Value="_password" Label="@L["Login.Password"]" InputType="InputType.Password"
+                      Variant="Variant.Outlined" Class="mt-3"
+                      Error="_errors.Has(nameof(LoginRequest.Password))" ErrorText="@_errors[nameof(LoginRequest.Password)]" />
+        @if (_error is not null)
+        {
+            <MudAlert Severity="Severity.Error" Class="mt-3">@_error</MudAlert>
+        }
+        <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" FullWidth="true"
+                   Size="Size.Large" Class="mt-4" Disabled="_busy">@L["Login.Submit"]</MudButton>
+    </form>
+</MudPaper>
+
+@code {
+    private readonly FormErrors _errors = new();
+    private string? _email;
+    private string? _password;
+    private string? _error;
+    private bool _busy;
+
+    private async Task SubmitAsync()
+    {
+        var request = new LoginRequest(_email, _password);
+        _error = null;
+        if (_busy || !_errors.Validate(Validator, request))
+        {
+            return;
+        }
+
+        _busy = true;
+        try
+        {
+            var response = await Api.PostAsync<LoginResponse>("api/auth/login", request);
+            await Session.SaveAsync(response);
+            Navigation.NavigateTo(NavLinks.HomeFor(response.User.Roles));
+        }
+        catch (ApiException ex)
+        {
+            _error = ex.Detail;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}

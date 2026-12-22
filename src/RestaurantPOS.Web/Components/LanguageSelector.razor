@@ -1,0 +1,18 @@
+@using System.Globalization
+@inject IJSRuntime JS
+@inject NavigationManager Navigation
+
+<MudButton Color="Color.Inherit" OnClick="SwitchAsync" aria-label="@L["Language"]">@Other.ToUpperInvariant()</MudButton>
+
+@code {
+    public const string StorageKey = "pos.culture";
+
+    private static string Other => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "en" ? "es" : "en";
+
+    private async Task SwitchAsync()
+    {
+        await JS.InvokeVoidAsync("localStorage.setItem", StorageKey, Other);
+        // La cultura se fija al arrancar: hay que recargar.
+        Navigation.NavigateTo(Navigation.Uri, forceLoad: true);
+    }
+}
