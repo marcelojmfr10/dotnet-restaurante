@@ -72,3 +72,7 @@ Código en inglés. Mensajes al usuario en `es` (default) o `en` vía header `Ac
 Hub SignalR en `/hubs/pos` (requiere JWT). Solo avisa (`OrderChanged`, `TablesChanged`, `MenuChanged`, `ItemReady`); los datos se piden por la API.
 
 Orígenes web permitidos: `Cors:AllowedOrigins` (en producción, `Cors__AllowedOrigins__0`).
+
+## Publicar el cliente web
+
+`dotnet publish src/RestaurantPOS.Web -c Release` genera archivos estáticos (`wwwroot`). El servidor debe devolver `index.html` para las rutas que no son archivos (fallback SPA) y servir `.wasm` como `application/wasm`. Ajustar `appsettings.json` del cliente y `Cors__AllowedOrigins__0` en la API.
