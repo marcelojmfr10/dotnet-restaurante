@@ -68,4 +68,25 @@
   <data name="Kitchen.Start" xml:space="preserve"><value>Preparar</value></data>
   <data name="Kitchen.Done" xml:space="preserve"><value>Listo</value></data>
   <data name="Dish.Available" xml:space="preserve"><value>Disponible</value></data>
+  <data name="Cashier.Empty" xml:space="preserve"><value>No hay pedidos abiertos.</value></data>
+  <data name="Cashier.Dishes" xml:space="preserve"><value>{0} platos</value></data>
+  <data name="Cashier.Charge" xml:space="preserve"><value>Cobrar</value></data>
+  <data name="Cashier.Subtotal" xml:space="preserve"><value>Subtotal</value></data>
+  <data name="Cashier.Tax" xml:space="preserve"><value>IVA {0} % (incluido)</value></data>
+  <data name="Cashier.Total" xml:space="preserve"><value>Total</value></data>
+  <data name="Cashier.Paid" xml:space="preserve"><value>Pagado</value></data>
+  <data name="Cashier.Balance" xml:space="preserve"><value>Saldo</value></data>
+  <data name="Cashier.PendingDishes" xml:space="preserve"><value>Hay platos sin enviar a cocina. No se puede cobrar.</value></data>
+  <data name="Cashier.Amount" xml:space="preserve"><value>Monto</value></data>
+  <data name="Cashier.AmountHint" xml:space="preserve"><value>Vacío = cobrar todo el saldo.</value></data>
+  <data name="Cashier.ExceedsBalance" xml:space="preserve"><value>El monto supera el saldo.</value></data>
+  <data name="Cashier.Method" xml:space="preserve"><value>Método</value></data>
+  <data name="Cashier.Tip" xml:space="preserve"><value>Propina</value></data>
+  <data name="Cashier.Reference" xml:space="preserve"><value>Referencia</value></data>
+  <data name="Cashier.History" xml:space="preserve"><value>Pagos</value></data>
+  <data name="Cashier.Confirm" xml:space="preserve"><value>¿Cobrar {0} ({1})?</value></data>
+  <data name="Cashier.Closed" xml:space="preserve"><value>Mesa {0} pagada y libre.</value></data>
+  <data name="PaymentMethod.Cash" xml:space="preserve"><value>Efectivo</value></data>
+  <data name="PaymentMethod.Card" xml:space="preserve"><value>Tarjeta</value></data>
+  <data name="PaymentMethod.Transfer" xml:space="preserve"><value>Transferencia</value></data>
 </root>

@@ -68,4 +68,25 @@
   <data name="Kitchen.Start" xml:space="preserve"><value>Start</value></data>
   <data name="Kitchen.Done" xml:space="preserve"><value>Ready</value></data>
   <data name="Dish.Available" xml:space="preserve"><value>Available</value></data>
+  <data name="Cashier.Empty" xml:space="preserve"><value>There are no open orders.</value></data>
+  <data name="Cashier.Dishes" xml:space="preserve"><value>{0} dishes</value></data>
+  <data name="Cashier.Charge" xml:space="preserve"><value>Charge</value></data>
+  <data name="Cashier.Subtotal" xml:space="preserve"><value>Subtotal</value></data>
+  <data name="Cashier.Tax" xml:space="preserve"><value>VAT {0} % (included)</value></data>
+  <data name="Cashier.Total" xml:space="preserve"><value>Total</value></data>
+  <data name="Cashier.Paid" xml:space="preserve"><value>Paid</value></data>
+  <data name="Cashier.Balance" xml:space="preserve"><value>Balance</value></data>
+  <data name="Cashier.PendingDishes" xml:space="preserve"><value>There are dishes not yet sent to the kitchen. The order cannot be charged.</value></data>
+  <data name="Cashier.Amount" xml:space="preserve"><value>Amount</value></data>
+  <data name="Cashier.AmountHint" xml:space="preserve"><value>Leave empty to charge the whole balance.</value></data>
+  <data name="Cashier.ExceedsBalance" xml:space="preserve"><value>The amount exceeds the balance.</value></data>
+  <data name="Cashier.Method" xml:space="preserve"><value>Method</value></data>
+  <data name="Cashier.Tip" xml:space="preserve"><value>Tip</value></data>
+  <data name="Cashier.Reference" xml:space="preserve"><value>Reference</value></data>
+  <data name="Cashier.History" xml:space="preserve"><value>Payments</value></data>
+  <data name="Cashier.Confirm" xml:space="preserve"><value>Charge {0} ({1})?</value></data>
+  <data name="Cashier.Closed" xml:space="preserve"><value>Table {0} paid and freed.</value></data>
+  <data name="PaymentMethod.Cash" xml:space="preserve"><value>Cash</value></data>
+  <data name="PaymentMethod.Card" xml:space="preserve"><value>Card</value></data>
+  <data name="PaymentMethod.Transfer" xml:space="preserve"><value>Transfer</value></data>
 </root>

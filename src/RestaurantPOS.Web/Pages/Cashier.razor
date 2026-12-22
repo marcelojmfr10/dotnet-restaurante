@@ -1,0 +1,45 @@
+@page "/cashier"
+@attribute [Authorize(Roles = $"{Roles.Admin},{Roles.Cashier}")]
+@inherits LiveComponent
+@inject OrdersApi Orders
+@inject Money Money
+
+<PageTitle>@L["Nav.Cashier"]</PageTitle>
+
+<Loading Ready="Loaded" Retry="ReloadAsync">
+    <MudText Typo="Typo.h5" Class="mb-3">@L["Nav.Cashier"]</MudText>
+    @if (_orders.Count == 0)
+    {
+        <MudAlert Severity="Severity.Info">@L["Cashier.Empty"]</MudAlert>
+    }
+    <MudGrid>
+        @foreach (var order in _orders.OrderBy(o => o.TableNumber))
+        {
+            <MudItem xs="12" sm="6" md="4" @key="order.Id">
+                <MudCard>
+                    <MudCardContent>
+                        <MudText Typo="Typo.h6">@L["Order.Title", order.TableNumber]</MudText>
+                        <MudText Typo="Typo.h4">@Money.Format(order.Total)</MudText>
+                        <MudText Typo="Typo.caption">@L["Cashier.Dishes", order.ItemCount]</MudText>
+                    </MudCardContent>
+                    <MudCardActions>
+                        <MudButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true"
+                                   Href="@($"cashier/{order.Id}")" data-testid="@($"charge-{order.Id}")">@L["Cashier.Charge"]</MudButton>
+                    </MudCardActions>
+                </MudCard>
+            </MudItem>
+        }
+    </MudGrid>
+</Loading>
+
+@code {
+    private IReadOnlyList<OrderSummaryDto> _orders = [];
+
+    protected override async Task LoadAsync() => _orders = await Orders.OpenOrdersAsync();
+
+    protected override void Subscribe() => Realtime.OrderChanged += OnOrderChanged;
+
+    protected override void Unsubscribe() => Realtime.OrderChanged -= OnOrderChanged;
+
+    private void OnOrderChanged(Guid orderId) => Refresh();
+}
